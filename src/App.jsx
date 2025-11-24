@@ -11,19 +11,21 @@ function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
   const renderPage = () => {
+    const closeSidebar = () => setIsSidebarOpen(false)
+    
     switch (activePage) {
       case 'Dashboard':
-        return <Dashboard />
+        return <Dashboard closeSidebar={closeSidebar} />
       case 'Product':
-        return <Product />
+        return <Product closeSidebar={closeSidebar} />
       case 'Inventory':
-        return <Inventory />
+        return <Inventory closeSidebar={closeSidebar} />
       case 'Sales':
-        return <Sales />
+        return <Sales closeSidebar={closeSidebar} />
       case 'Settings':
-        return <Settings />
+        return <Settings closeSidebar={closeSidebar} />
       default:
-        return <Dashboard />
+        return <Dashboard closeSidebar={closeSidebar} />
     }
   }
 

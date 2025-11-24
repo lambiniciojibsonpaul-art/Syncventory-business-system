@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const Product = () => {
+const Product = ({ closeSidebar }) => {
   const [products, setProducts] = useState([
     {
       id: 1,
@@ -118,7 +118,7 @@ const Product = () => {
           className="px-4 py-2 border border-gray-300 rounded-lg w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <button 
-          onClick={() => setShowModal(true)}
+          onClick={() => { setShowModal(true); closeSidebar?.(); }}
           className="px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg text-sm font-medium hover:shadow-md transition-shadow"
         >
           + Add Product

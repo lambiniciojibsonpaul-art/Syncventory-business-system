@@ -1,10 +1,14 @@
 import { useState } from 'react'
 
-const Sales = () => {
+const Sales = ({ closeSidebar }) => {
   const [sales, setSales] = useState([])
-  const [showModal, setShowModal] = useState(false)
+  const [orders, setOrders] = useState([])
+  const [showSaleModal, setShowSaleModal] = useState(false)
+  const [showOrderModal, setShowOrderModal] = useState(false)
   const [saleItems, setSaleItems] = useState([{ product: '', quantity: 1, price: 0 }])
+  const [orderItems, setOrderItems] = useState([{ product: '', quantity: 1, price: 0, shippingDays: 1 }])
   const [description, setDescription] = useState('')
+  const [orderDescription, setOrderDescription] = useState('')
   const [filterDate, setFilterDate] = useState('')
 
   // Sample products (in real app, this would come from Product component or database)
@@ -25,6 +29,28 @@ const Sales = () => {
     setSaleItems(saleItems.filter((_, i) => i !== index))
   }
 
+  const addOrderItem = () => {
+    setOrderItems([...orderItems, { product: '', quantity: 1, price: 0, shippingDays: 1 }])
+  }
+
+  const removeOrderItem = (index) => {
+    setOrderItems(orderItems.filter((_, i) => i !== index))
+  }
+
+  const updateOrderItem = (index, field, value) => {
+    const newItems = [...orderItems]
+    newItems[index][field] = value
+    
+    if (field === 'product') {
+      const product = availableProducts.find(p => p.name === value)
+      if (product) {
+        newItems[index].price = product.price
+      }
+    }
+    
+    setOrderItems(newItems)
+  }
+
   const updateSaleItem = (index, field, value) => {
     const newItems = [...saleItems]
     newItems[index][field] = value
@@ -43,6 +69,32 @@ const Sales = () => {
     return saleItems.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2)
   }
 
+  const calculateOrderTotal = () => {
+    return orderItems.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2)
+  }
+
+  const handleCreateOrder = () => {
+    if (orderItems.some(item => !item.product || item.quantity <= 0 || item.price <= 0 || item.shippingDays <= 0)) {
+      alert('Please fill in all order items correctly')
+      return
+    }
+
+    const newOrder = {
+      id: orders.length + 1,
+      date: new Date().toLocaleDateString(),
+      time: new Date().toLocaleTimeString(),
+      items: orderItems,
+      description: orderDescription,
+      total: parseFloat(calculateOrderTotal()),
+      status: 'Pending'
+    }
+
+    setOrders([newOrder, ...orders])
+    setShowOrderModal(false)
+    setOrderItems([{ product: '', quantity: 1, price: 0, shippingDays: 1 }])
+    setOrderDescription('')
+  }
+
   const handleCreateSale = () => {
     if (saleItems.some(item => !item.product || item.quantity <= 0)) {
       alert('Please fill in all sale items correctly')
@@ -59,7 +111,7 @@ const Sales = () => {
     }
 
     setSales([newSale, ...sales])
-    setShowModal(false)
+    setShowSaleModal(false)
     setSaleItems([{ product: '', quantity: 1, price: 0 }])
     setDescription('')
   }
@@ -96,12 +148,20 @@ const Sales = () => {
             </button>
           )}
         </div>
-        <button 
-          onClick={() => setShowModal(true)}
-          className="px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg text-sm font-medium hover:shadow-md transition-shadow"
-        >
-          + Create Sale
-        </button>
+        <div className="flex gap-3">
+          <button 
+            onClick={() => { setShowSaleModal(true); closeSidebar?.(); }}
+            className="px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg text-sm font-medium hover:shadow-md transition-shadow"
+          >
+            + Create Sale
+          </button>
+          <button 
+            onClick={() => { setShowOrderModal(true); closeSidebar?.(); }}
+            className="px-4 py-2 bg-gradient-to-r from-green-600 to-teal-600 text-white rounded-lg text-sm font-medium hover:shadow-md transition-shadow"
+          >
+            + Create Order
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
@@ -124,14 +184,14 @@ const Sales = () => {
       </div>
 
       {/* Create Sale Modal */}
-      {showModal && (
+      {showSaleModal && (
         <div className="fixed inset-0 bg-black/30 backdrop-blur flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold text-gray-900">Create New Sale</h2>
                 <button 
-                  onClick={() => setShowModal(false)}
+                  onClick={() => setShowSaleModal(false)}
                   className="text-gray-400 hover:text-gray-600 text-2xl"
                 >
                   ×
@@ -226,7 +286,7 @@ const Sales = () => {
 
               <div className="flex gap-3 mt-6">
                 <button
-                  onClick={() => setShowModal(false)}
+                  onClick={() => setShowSaleModal(false)}
                   className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
                 >
                   Cancel
@@ -236,6 +296,146 @@ const Sales = () => {
                   className="flex-1 px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:shadow-md transition-shadow"
                 >
                   Create Sale
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create Order Modal */}
+      {showOrderModal && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-gray-900">Create New Order</h2>
+                <button 
+                  onClick={() => setShowOrderModal(false)}
+                  className="text-gray-400 hover:text-gray-600 text-2xl"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Description (Optional)
+                  </label>
+                  <textarea
+                    value={orderDescription}
+                    onChange={(e) => setOrderDescription(e.target.value)}
+                    rows="2"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Add notes about this order..."
+                  />
+                </div>
+
+                <div className="border-t pt-4">
+                  <h3 className="text-sm font-semibold text-gray-700 mb-3">Order Items</h3>
+                </div>
+
+                {orderItems.map((item, index) => (
+                  <div key={index} className="flex gap-3 items-end p-4 bg-gray-50 rounded-lg">
+                    <div className="flex-1">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Product <span className="text-red-500">*</span>
+                      </label>
+                      <select
+                        value={item.product}
+                        onChange={(e) => updateOrderItem(index, 'product', e.target.value)}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+                        <option value="">Select product</option>
+                        {availableProducts.map((product) => (
+                          <option key={product.id} value={product.name}>
+                            {product.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    
+                    <div className="w-24">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Qty <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        value={item.quantity}
+                        onChange={(e) => updateOrderItem(index, 'quantity', parseInt(e.target.value) || 1)}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+
+                    <div className="w-28">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Price <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={item.price}
+                        onChange={(e) => updateOrderItem(index, 'price', parseFloat(e.target.value) || 0)}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="0.00"
+                      />
+                    </div>
+
+                    <div className="w-24">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Days <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        value={item.shippingDays}
+                        onChange={(e) => updateOrderItem(index, 'shippingDays', parseInt(e.target.value) || 1)}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="Days"
+                      />
+                    </div>
+
+                    {orderItems.length > 1 && (
+                      <button
+                        onClick={() => removeOrderItem(index)}
+                        className="px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                ))}
+
+                <button
+                  onClick={addOrderItem}
+                  className="w-full px-4 py-2 border-2 border-dashed border-gray-300 text-gray-600 rounded-lg hover:border-blue-500 hover:text-blue-500 transition-colors"
+                >
+                  + Add Another Product
+                </button>
+
+                <div className="pt-4 border-t">
+                  <div className="flex justify-between items-center text-xl font-bold">
+                    <span>Total:</span>
+                    <span className="text-green-600">${calculateOrderTotal()}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-3 mt-6">
+                <button
+                  onClick={() => setShowOrderModal(false)}
+                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleCreateOrder}
+                  className="flex-1 px-4 py-2 bg-gradient-to-r from-green-600 to-teal-600 text-white rounded-lg hover:shadow-md transition-shadow"
+                >
+                  Create Order
                 </button>
               </div>
             </div>
