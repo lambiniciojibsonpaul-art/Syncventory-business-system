@@ -5,8 +5,8 @@ const Sales = ({ closeSidebar }) => {
   const [orders, setOrders] = useState([])
   const [showSaleModal, setShowSaleModal] = useState(false)
   const [showOrderModal, setShowOrderModal] = useState(false)
-  const [saleItems, setSaleItems] = useState([{ product: '', quantity: 1, price: 0 }])
-  const [orderItems, setOrderItems] = useState([{ product: '', quantity: 1, price: 0, shippingDays: 1 }])
+  const [saleItems, setSaleItems] = useState([{ product: '', quantity: '', price: 0 }])
+  const [orderItems, setOrderItems] = useState([{ product: '', quantity: '', price: '', shippingDays: '' }])
   const [description, setDescription] = useState('')
   const [orderDescription, setOrderDescription] = useState('')
   const [filterDate, setFilterDate] = useState('')
@@ -22,7 +22,7 @@ const Sales = ({ closeSidebar }) => {
   ]
 
   const addSaleItem = () => {
-    setSaleItems([...saleItems, { product: '', quantity: 1, price: 0 }])
+    setSaleItems([...saleItems, { product: '', quantity: '', price: 0 }])
   }
 
   const removeSaleItem = (index) => {
@@ -30,7 +30,7 @@ const Sales = ({ closeSidebar }) => {
   }
 
   const addOrderItem = () => {
-    setOrderItems([...orderItems, { product: '', quantity: 1, price: 0, shippingDays: 1 }])
+    setOrderItems([...orderItems, { product: '', quantity: '', price: '', shippingDays: '' }])
   }
 
   const removeOrderItem = (index) => {
@@ -66,15 +66,15 @@ const Sales = ({ closeSidebar }) => {
   }
 
   const calculateTotal = () => {
-    return saleItems.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2)
+    return saleItems.reduce((sum, item) => sum + (item.price * (parseInt(item.quantity) || 0)), 0).toFixed(2)
   }
 
   const calculateOrderTotal = () => {
-    return orderItems.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2)
+    return orderItems.reduce((sum, item) => sum + ((parseFloat(item.price) || 0) * (parseInt(item.quantity) || 0)), 0).toFixed(2)
   }
 
   const handleCreateOrder = () => {
-    if (orderItems.some(item => !item.product || item.quantity <= 0 || item.price <= 0 || item.shippingDays <= 0)) {
+    if (orderItems.some(item => !item.product || !item.quantity || parseInt(item.quantity) <= 0 || !item.price || parseFloat(item.price) <= 0 || !item.shippingDays || parseInt(item.shippingDays) <= 0)) {
       alert('Please fill in all order items correctly')
       return
     }
@@ -91,12 +91,12 @@ const Sales = ({ closeSidebar }) => {
 
     setOrders([newOrder, ...orders])
     setShowOrderModal(false)
-    setOrderItems([{ product: '', quantity: 1, price: 0, shippingDays: 1 }])
+    setOrderItems([{ product: '', quantity: '', price: '', shippingDays: '' }])
     setOrderDescription('')
   }
 
   const handleCreateSale = () => {
-    if (saleItems.some(item => !item.product || item.quantity <= 0)) {
+    if (saleItems.some(item => !item.product || !item.quantity || parseInt(item.quantity) <= 0)) {
       alert('Please fill in all sale items correctly')
       return
     }
@@ -112,7 +112,7 @@ const Sales = ({ closeSidebar }) => {
 
     setSales([newSale, ...sales])
     setShowSaleModal(false)
-    setSaleItems([{ product: '', quantity: 1, price: 0 }])
+    setSaleItems([{ product: '', quantity: '', price: 0 }])
     setDescription('')
   }
 
@@ -244,8 +244,9 @@ const Sales = ({ closeSidebar }) => {
                         type="number"
                         min="1"
                         value={item.quantity}
-                        onChange={(e) => updateSaleItem(index, 'quantity', parseInt(e.target.value) || 1)}
+                        onChange={(e) => updateSaleItem(index, 'quantity', e.target.value)}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="1"
                       />
                     </div>
 
@@ -254,7 +255,7 @@ const Sales = ({ closeSidebar }) => {
                         Subtotal
                       </label>
                       <div className="px-4 py-2 bg-gray-100 rounded-lg text-gray-900 font-semibold">
-                        ${(item.price * item.quantity).toFixed(2)}
+                        ${(item.price * (parseInt(item.quantity) || 0)).toFixed(2)}
                       </div>
                     </div>
 
@@ -364,8 +365,9 @@ const Sales = ({ closeSidebar }) => {
                         type="number"
                         min="1"
                         value={item.quantity}
-                        onChange={(e) => updateOrderItem(index, 'quantity', parseInt(e.target.value) || 1)}
+                        onChange={(e) => updateOrderItem(index, 'quantity', e.target.value)}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="1"
                       />
                     </div>
 
@@ -378,7 +380,7 @@ const Sales = ({ closeSidebar }) => {
                         min="0"
                         step="0.01"
                         value={item.price}
-                        onChange={(e) => updateOrderItem(index, 'price', parseFloat(e.target.value) || 0)}
+                        onChange={(e) => updateOrderItem(index, 'price', e.target.value)}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                         placeholder="0.00"
                       />
@@ -392,9 +394,9 @@ const Sales = ({ closeSidebar }) => {
                         type="number"
                         min="1"
                         value={item.shippingDays}
-                        onChange={(e) => updateOrderItem(index, 'shippingDays', parseInt(e.target.value) || 1)}
+                        onChange={(e) => updateOrderItem(index, 'shippingDays', e.target.value)}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        placeholder="Days"
+                        placeholder="1"
                       />
                     </div>
 

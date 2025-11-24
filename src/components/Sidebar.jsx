@@ -1,8 +1,7 @@
 const Sidebar = ({ activePage, setActivePage, isOpen, onClose }) => {
   const menuItems = [
     { name: 'Dashboard', icon: '📊' },
-    { name: 'Product', icon: '📦' },
-    { name: 'Inventory', icon: '📋' },
+    { name: 'Inventory', icon: '📦' },
     { name: 'Sales', icon: '💰' },
     { name: 'Settings', icon: '⚙️' }
   ]

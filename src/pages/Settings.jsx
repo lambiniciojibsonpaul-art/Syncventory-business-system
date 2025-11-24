@@ -10,11 +10,30 @@ const Settings = () => {
     confirmPassword: ''
   })
   const [preferences, setPreferences] = useState({
-    theme: 'light',
-    currency: 'USD'
+    currency: 'USD',
+    dateFormat: 'MM/DD/YYYY',
+    timeFormat: '12hr',
+    numberFormat: '1,000.00',
+    itemsPerPage: 10
+  })
+  const [inventorySettings, setInventorySettings] = useState({
+    lowStockThreshold: 10,
+    autoReorder: false,
+    reorderQuantity: 50,
+    stockAlerts: true,
+    alertEmail: 'admin@jpl15.com'
   })
 
   const currencies = ['USD', 'PHP', 'EUR', 'GBP', 'JPY', 'CNY', 'AUD', 'CAD']
+  
+  const handleInventorySettingChange = (field, value) => {
+    setInventorySettings(prev => ({ ...prev, [field]: value }))
+  }
+  
+  const handleSaveInventorySettings = () => {
+    localStorage.setItem('inventorySettings', JSON.stringify(inventorySettings))
+    alert('Inventory settings saved successfully!')
+  }
   
   const handleProfileChange = (field, value) => {
     setProfile(prev => ({ ...prev, [field]: value }))
@@ -39,6 +58,7 @@ const Settings = () => {
   }
 
   const handleSavePreferences = () => {
+    localStorage.setItem('preferences', JSON.stringify(preferences))
     alert('Preferences saved successfully!')
   }
 
@@ -79,6 +99,16 @@ const Settings = () => {
               }`}
             >
               ⚙️ Preferences
+            </button>
+            <button
+              onClick={() => setActiveTab('inventory')}
+              className={`px-6 py-4 text-sm font-medium transition-colors ${
+                activeTab === 'inventory'
+                  ? 'border-b-2 border-blue-600 text-blue-600'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              📦 Inventory
             </button>
             <button
               onClick={() => setActiveTab('signout')}
@@ -190,35 +220,6 @@ const Settings = () => {
               <div className="space-y-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Web Theme
-                  </label>
-                  <div className="flex gap-4">
-                    <button
-                      onClick={() => handlePreferenceChange('theme', 'light')}
-                      className={`flex-1 px-4 py-3 border-2 rounded-lg transition-all ${
-                        preferences.theme === 'light'
-                          ? 'border-blue-600 bg-blue-50 text-blue-700'
-                          : 'border-gray-300 hover:border-gray-400'
-                      }`}
-                    >
-                      ☀️ Light
-                    </button>
-                    <button
-                      onClick={() => handlePreferenceChange('theme', 'dark')}
-                      className={`flex-1 px-4 py-3 border-2 rounded-lg transition-all ${
-                        preferences.theme === 'dark'
-                          ? 'border-blue-600 bg-blue-50 text-blue-700'
-                          : 'border-gray-300 hover:border-gray-400'
-                      }`}
-                    >
-                      🌙 Dark
-                    </button>
-              
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
                     Currency
                   </label>
                   <select
@@ -237,12 +238,228 @@ const Settings = () => {
                   </p>
                 </div>
 
+                <div className="pt-6 border-t">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Display Preferences</h3>
+                  
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Date Format
+                      </label>
+                      <select
+                        value={preferences.dateFormat}
+                        onChange={(e) => handlePreferenceChange('dateFormat', e.target.value)}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+                        <option value="MM/DD/YYYY">MM/DD/YYYY (12/31/2025)</option>
+                        <option value="DD/MM/YYYY">DD/MM/YYYY (31/12/2025)</option>
+                        <option value="YYYY-MM-DD">YYYY-MM-DD (2025-12-31)</option>
+                        <option value="DD MMM YYYY">DD MMM YYYY (31 Dec 2025)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Time Format
+                      </label>
+                      <div className="grid grid-cols-2 gap-4">
+                        <button
+                          onClick={() => handlePreferenceChange('timeFormat', '12hr')}
+                          className={`px-4 py-3 border-2 rounded-lg transition-all ${
+                            preferences.timeFormat === '12hr'
+                              ? 'border-blue-600 bg-blue-50 text-blue-700'
+                              : 'border-gray-300 hover:border-gray-400'
+                          }`}
+                        >
+                          12-Hour (3:45 PM)
+                        </button>
+                        <button
+                          onClick={() => handlePreferenceChange('timeFormat', '24hr')}
+                          className={`px-4 py-3 border-2 rounded-lg transition-all ${
+                            preferences.timeFormat === '24hr'
+                              ? 'border-blue-600 bg-blue-50 text-blue-700'
+                              : 'border-gray-300 hover:border-gray-400'
+                          }`}
+                        >
+                          24-Hour (15:45)
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Number Format
+                      </label>
+                      <div className="grid grid-cols-2 gap-4">
+                        <button
+                          onClick={() => handlePreferenceChange('numberFormat', '1,000.00')}
+                          className={`px-4 py-3 border-2 rounded-lg transition-all ${
+                            preferences.numberFormat === '1,000.00'
+                              ? 'border-blue-600 bg-blue-50 text-blue-700'
+                              : 'border-gray-300 hover:border-gray-400'
+                          }`}
+                        >
+                          1,000.00
+                        </button>
+                        <button
+                          onClick={() => handlePreferenceChange('numberFormat', '1.000,00')}
+                          className={`px-4 py-3 border-2 rounded-lg transition-all ${
+                            preferences.numberFormat === '1.000,00'
+                              ? 'border-blue-600 bg-blue-50 text-blue-700'
+                              : 'border-gray-300 hover:border-gray-400'
+                          }`}
+                        >
+                          1.000,00
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Items Per Page (Tables)
+                      </label>
+                      <select
+                        value={preferences.itemsPerPage}
+                        onChange={(e) => handlePreferenceChange('itemsPerPage', parseInt(e.target.value))}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+                        <option value={5}>5 items</option>
+                        <option value={10}>10 items</option>
+                        <option value={20}>20 items</option>
+                        <option value={50}>50 items</option>
+                        <option value={100}>100 items</option>
+                      </select>
+                      <p className="mt-2 text-sm text-gray-500">
+                        Number of rows to display per page in data tables
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
                 <div className="pt-4">
                   <button
                     onClick={handleSavePreferences}
                     className="px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:shadow-md transition-shadow"
                   >
                     Save Preferences
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Inventory Settings Tab */}
+          {activeTab === 'inventory' && (
+            <div className="max-w-2xl">
+              <h2 className="text-xl font-semibold text-gray-900 mb-6">Inventory Settings</h2>
+              
+              <div className="space-y-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Low Stock Threshold
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={inventorySettings.lowStockThreshold}
+                    onChange={(e) => handleInventorySettingChange('lowStockThreshold', parseInt(e.target.value) || 0)}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="10"
+                  />
+                  <p className="mt-2 text-sm text-gray-500">
+                    Default minimum stock level before low stock warning
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                  <div className="flex-1">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Auto-Reorder
+                    </label>
+                    <p className="text-sm text-gray-500">
+                      Automatically create orders when stock falls below threshold
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleInventorySettingChange('autoReorder', !inventorySettings.autoReorder)}
+                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                      inventorySettings.autoReorder ? 'bg-blue-600' : 'bg-gray-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                        inventorySettings.autoReorder ? 'translate-x-6' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {inventorySettings.autoReorder && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Reorder Quantity
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={inventorySettings.reorderQuantity}
+                      onChange={(e) => handleInventorySettingChange('reorderQuantity', parseInt(e.target.value) || 1)}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="50"
+                    />
+                    <p className="mt-2 text-sm text-gray-500">
+                      Default quantity to order when auto-reorder is triggered
+                    </p>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                  <div className="flex-1">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Stock Alerts
+                    </label>
+                    <p className="text-sm text-gray-500">
+                      Receive notifications for low stock items
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleInventorySettingChange('stockAlerts', !inventorySettings.stockAlerts)}
+                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                      inventorySettings.stockAlerts ? 'bg-blue-600' : 'bg-gray-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                        inventorySettings.stockAlerts ? 'translate-x-6' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {inventorySettings.stockAlerts && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Alert Email
+                    </label>
+                    <input
+                      type="email"
+                      value={inventorySettings.alertEmail}
+                      onChange={(e) => handleInventorySettingChange('alertEmail', e.target.value)}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="admin@jpl15.com"
+                    />
+                    <p className="mt-2 text-sm text-gray-500">
+                      Email address to receive stock alert notifications
+                    </p>
+                  </div>
+                )}
+
+                <div className="pt-4">
+                  <button
+                    onClick={handleSaveInventorySettings}
+                    className="px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:shadow-md transition-shadow"
+                  >
+                    Save Inventory Settings
                   </button>
                 </div>
               </div>

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import Sidebar from './components/Sidebar'
 import Dashboard from './pages/Dashboard'
-import Product from './pages/Product'
 import Inventory from './pages/Inventory'
 import Sales from './pages/Sales'
 import Settings from './pages/Settings'
@@ -16,8 +15,6 @@ function App() {
     switch (activePage) {
       case 'Dashboard':
         return <Dashboard closeSidebar={closeSidebar} />
-      case 'Product':
-        return <Product closeSidebar={closeSidebar} />
       case 'Inventory':
         return <Inventory closeSidebar={closeSidebar} />
       case 'Sales':
