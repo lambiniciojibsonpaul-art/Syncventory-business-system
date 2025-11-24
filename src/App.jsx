@@ -1,0 +1,77 @@
+import { useState } from 'react'
+import Sidebar from './components/Sidebar'
+import Dashboard from './pages/Dashboard'
+import Product from './pages/Product'
+import Inventory from './pages/Inventory'
+import Sales from './pages/Sales'
+import Settings from './pages/Settings'
+
+function App() {
+  const [activePage, setActivePage] = useState('Dashboard')
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+
+  const renderPage = () => {
+    switch (activePage) {
+      case 'Dashboard':
+        return <Dashboard />
+      case 'Product':
+        return <Product />
+      case 'Inventory':
+        return <Inventory />
+      case 'Sales':
+        return <Sales />
+      case 'Settings':
+        return <Settings />
+      default:
+        return <Dashboard />
+    }
+  }
+
+  const handlePageChange = (page) => {
+    setActivePage(page)
+    setIsSidebarOpen(false)
+  }
+
+  return (
+    <div className="flex flex-col h-screen w-screen overflow-hidden">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200 shadow-sm z-50">
+        <div className="flex items-center justify-between px-6 py-4">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center shadow-md">
+              <span className="text-white font-bold text-lg">J</span>
+            </div>
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              JPL15 Management
+            </h1>
+          </div>
+          <button 
+            className="md:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors" 
+            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            aria-label="Toggle menu"
+          >
+            <svg className="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div className="flex flex-1 overflow-hidden">
+        <Sidebar 
+          activePage={activePage} 
+          setActivePage={handlePageChange}
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
+        />
+        <main className="flex-1 overflow-y-auto bg-gray-50">
+          <div className="max-w-7xl mx-auto p-6 md:p-8">
+            {renderPage()}
+          </div>
+        </main>
+      </div>
+    </div>
+  )
+}
+
+export default App
