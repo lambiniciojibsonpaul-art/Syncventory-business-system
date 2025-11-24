@@ -382,15 +382,47 @@ const Inventory = ({ closeSidebar }) => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
-                  <input
-                    type="text"
-                    name="image"
-                    value={formData.image}
-                    onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="https://..."
-                  />
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Product Photo</label>
+                  <div className="flex items-center gap-4">
+                    {formData.image && formData.image !== 'https://via.placeholder.com/150' ? (
+                      <img 
+                        src={formData.image} 
+                        alt="Product Preview" 
+                        className="w-20 h-20 object-cover rounded-lg border-2 border-gray-300"
+                      />
+                    ) : (
+                      <div className="w-20 h-20 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center">
+                        <span className="text-gray-400 text-xs">No Photo</span>
+                      </div>
+                    )}
+                    <div className="flex-1">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files[0]
+                          if (file) {
+                            const reader = new FileReader()
+                            reader.onloadend = () => {
+                              setFormData(prev => ({ ...prev, image: reader.result }))
+                            }
+                            reader.readAsDataURL(file)
+                          }
+                        }}
+                        className="hidden"
+                        id="product-photo-upload"
+                      />
+                      <label
+                        htmlFor="product-photo-upload"
+                        className="inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer transition-colors text-sm"
+                      >
+                        Upload Photo
+                      </label>
+                      <p className="mt-2 text-xs text-gray-500">
+                        PNG, JPG or GIF (max. 2MB)
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
 
