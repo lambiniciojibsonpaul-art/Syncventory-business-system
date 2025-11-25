@@ -9,16 +9,8 @@ function App() {
   const [activePage, setActivePage] = useState('Dashboard')
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
-  // Centralized state for products, sales, and orders
-  const [products, setProducts] = useState([
-    { id: 1, name: 'Sample Product 1', sku: 'SKU-001', description: 'High-quality product with excellent features', price: 299.99, costPrice: 200, category: 'Electronics', stock: 45, minStock: 10, image: 'https://via.placeholder.com/150' },
-    { id: 2, name: 'Sample Product 2', sku: 'SKU-002', description: 'Premium quality with modern design', price: 149.99, costPrice: 100, category: 'Accessories', stock: 120, minStock: 20, image: 'https://via.placeholder.com/150' },
-    { id: 3, name: 'Sample Product 3', sku: 'SKU-003', description: 'Best seller with great customer reviews', price: 499.99, costPrice: 350, category: 'Electronics', stock: 30, minStock: 15, image: 'https://via.placeholder.com/150' },
-    { id: 4, name: 'Sample Product 4', sku: 'SKU-004', description: 'Affordable and reliable for everyday use', price: 79.99, costPrice: 50, category: 'Home & Garden', stock: 200, minStock: 50, image: 'https://via.placeholder.com/150' },
-    { id: 5, name: 'Sample Product 5', sku: 'SKU-005', description: 'Professional grade with warranty', price: 899.99, costPrice: 600, category: 'Electronics', stock: 15, minStock: 10, image: 'https://via.placeholder.com/150' },
-    { id: 6, name: 'Sample Product 6', sku: 'SKU-006', description: 'Compact design with powerful performance', price: 199.99, costPrice: 130, category: 'Accessories', stock: 80, minStock: 25, image: 'https://via.placeholder.com/150' },
-  ])
-
+  // Centralized state for products, sales, and orders (empty for database connection)
+  const [products, setProducts] = useState([])
   const [sales, setSales] = useState([])
   const [orders, setOrders] = useState([])
 
