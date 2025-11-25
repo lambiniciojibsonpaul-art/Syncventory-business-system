@@ -115,6 +115,18 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
       return
     }
 
+    // Check if there's enough stock for each item
+    for (const item of saleItems) {
+      const product = products.find(p => p.name === item.product)
+      if (product) {
+        const requestedQty = parseInt(item.quantity)
+        if (product.stock < requestedQty) {
+          alert(`Insufficient stock for ${item.product}. Available: ${product.stock}, Requested: ${requestedQty}`)
+          return
+        }
+      }
+    }
+
     const newSale = {
       id: pendingSales.length + sales.length + 1,
       date: new Date().toLocaleDateString(),
@@ -408,7 +420,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                         Subtotal
                       </label>
                       <div className="px-4 py-2 bg-gray-100 rounded-lg text-gray-900 font-semibold">
-                        ${(item.price * (parseInt(item.quantity) || 0)).toFixed(2)}
+                        {(item.price * (parseInt(item.quantity) || 0)).toFixed(2)}
                       </div>
                     </div>
 
@@ -549,7 +561,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                         Subtotal
                       </label>
                       <div className="px-4 py-2 bg-gray-100 rounded-lg text-gray-900 font-semibold">
-                        ${(item.price * (parseInt(item.quantity) || 0)).toFixed(2)}
+                        {(item.price * (parseInt(item.quantity) || 0)).toFixed(2)}
                       </div>
                     </div>
 
