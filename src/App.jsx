@@ -1,13 +1,25 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Sidebar from './components/Sidebar'
 import Dashboard from './pages/Dashboard'
 import Inventory from './pages/Inventory'
 import Sales from './pages/Sales'
 import Settings from './pages/Settings'
+import Auth from './pages/Auth'
 
 function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [currentUser, setCurrentUser] = useState(null)
   const [activePage, setActivePage] = useState('Dashboard')
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+
+  // Check if user is already logged in
+  useEffect(() => {
+    const user = localStorage.getItem('currentUser')
+    if (user) {
+      setCurrentUser(JSON.parse(user))
+      setIsAuthenticated(true)
+    }
+  }, [])
 
   // Load currency from settings
   const loadCurrency = () => {
@@ -98,6 +110,7 @@ function App() {
           closeSidebar={closeSidebar} 
           currency={currency}
           setCurrency={setCurrency}
+          onLogout={handleLogout}
         />
       default:
         return <Dashboard 
@@ -117,6 +130,23 @@ function App() {
     setIsSidebarOpen(false)
   }
 
+  const handleLogin = (user) => {
+    setCurrentUser(user)
+    setIsAuthenticated(true)
+  }
+
+  const handleLogout = () => {
+    localStorage.removeItem('currentUser')
+    setCurrentUser(null)
+    setIsAuthenticated(false)
+    setActivePage('Dashboard')
+  }
+
+  // Show auth page if not authenticated
+  if (!isAuthenticated) {
+    return <Auth onLogin={handleLogin} />
+  }
+
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden">
       {/* Header */}
@@ -131,6 +161,18 @@ function App() {
             </h1>
           </div>
           <div className="flex items-center space-x-3">
+            <div className="hidden md:flex items-center space-x-2 mr-4">
+              <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center">
+                <span className="text-white text-sm font-bold">{currentUser?.name?.charAt(0).toUpperCase()}</span>
+              </div>
+              <span className="text-sm text-gray-700">{currentUser?.name}</span>
+            </div>
+            <button 
+              onClick={handleLogout}
+              className="hidden md:block px-4 py-2 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700 transition-colors"
+            >
+              Logout
+            </button>
             <button 
               className="relative p-2 hover:bg-gray-100 rounded-lg transition-colors" 
               aria-label="Notifications"

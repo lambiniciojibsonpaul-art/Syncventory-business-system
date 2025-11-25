@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const Settings = ({ currency, setCurrency }) => {
+const Settings = ({ currency, setCurrency, onLogout }) => {
   const [activeTab, setActiveTab] = useState('profile')
   const [profile, setProfile] = useState({
     name: 'Admin User',
@@ -114,8 +114,9 @@ const Settings = ({ currency, setCurrency }) => {
 
   const handleSignOut = () => {
     if (confirm('Are you sure you want to sign out?')) {
-      alert('Signed out successfully!')
-      // Add sign out logic here
+      if (onLogout) {
+        onLogout()
+      }
     }
   }
 
