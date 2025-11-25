@@ -206,12 +206,6 @@ function App() {
               <span className="text-sm text-gray-700">{currentUser?.name}</span>
             </div>
             <button 
-              onClick={handleLogout}
-              className="hidden md:block px-4 py-2 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700 transition-colors"
-            >
-              Logout
-            </button>
-            <button 
               className="relative p-2 hover:bg-gray-100 rounded-lg transition-colors" 
               aria-label="Notifications"
             >
