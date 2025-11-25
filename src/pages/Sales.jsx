@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, orders, setOrders }) => {
+const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, orders, setOrders, formatCurrency }) => {
   const [pendingSales, setPendingSales] = useState([])
   const [pendingOrders, setPendingOrders] = useState([])
   const [activeTableTab, setActiveTableTab] = useState('sales')
@@ -278,7 +278,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
               </button>
             )}
           </div>
-          <p className="text-3xl font-bold text-gray-900 mb-1">${totalRevenue.toFixed(2)}</p>
+          <p className="text-3xl font-bold text-gray-900 mb-1">{formatCurrency(totalRevenue)}</p>
           <p className="text-sm text-gray-500">From {filteredSales.length} sales</p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
@@ -299,7 +299,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
               </button>
             )}
           </div>
-          <p className="text-3xl font-bold text-gray-900 mb-1">${totalExpenses.toFixed(2)}</p>
+          <p className="text-3xl font-bold text-gray-900 mb-1">{formatCurrency(totalExpenses)}</p>
           <p className="text-sm text-gray-500">From {filteredOrders.length} orders</p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
@@ -310,7 +310,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
             <h3 className="font-semibold text-gray-900">Net Profit</h3>
           </div>
           <p className={`text-3xl font-bold mb-1 ${netProfit >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
-            ${netProfit.toFixed(2)}
+            {formatCurrency(netProfit)}
           </p>
           <p className="text-sm text-gray-500">Revenue - Expenses</p>
         </div>
@@ -433,7 +433,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                 <div className="pt-4 border-t">
                   <div className="flex justify-between items-center text-xl font-bold">
                     <span>Total:</span>
-                    <span className="text-blue-600">${calculateTotal()}</span>
+                    <span className="text-blue-600">{formatCurrency(calculateTotal())}</span>
                   </div>
                 </div>
               </div>
@@ -574,7 +574,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                 <div className="pt-4 border-t">
                   <div className="flex justify-between items-center text-xl font-bold">
                     <span>Total:</span>
-                    <span className="text-green-600">${calculateOrderTotal()}</span>
+                    <span className="text-green-600">{formatCurrency(calculateOrderTotal())}</span>
                   </div>
                 </div>
               </div>
@@ -655,7 +655,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                         <td className="px-6 py-4 text-sm text-gray-600">
                           {sale.description || <span className="text-gray-400 italic">No description</span>}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">${sale.total.toFixed(2)}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">{formatCurrency(sale.total)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -699,7 +699,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                         <td className="px-6 py-4 text-sm text-gray-600">
                           {order.description || <span className="text-gray-400 italic">No description</span>}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">${order.total.toFixed(2)}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">{formatCurrency(order.total)}</td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800">
                             {order.status}
@@ -793,7 +793,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                               <div key={idx}>{item.product} x{item.quantity}</div>
                             ))}
                           </td>
-                          <td className="px-4 py-3 whitespace-nowrap text-sm font-bold text-gray-900">${sale.total.toFixed(2)}</td>
+                          <td className="px-4 py-3 whitespace-nowrap text-sm font-bold text-gray-900">{formatCurrency(sale.total)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -901,7 +901,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                               <div key={idx}>{item.product} x{item.quantity} - {item.shippingDays} days</div>
                             ))}
                           </td>
-                          <td className="px-4 py-3 whitespace-nowrap text-sm font-bold text-gray-900">${order.total.toFixed(2)}</td>
+                          <td className="px-4 py-3 whitespace-nowrap text-sm font-bold text-gray-900">{formatCurrency(order.total)}</td>
                         </tr>
                       ))}
                     </tbody>

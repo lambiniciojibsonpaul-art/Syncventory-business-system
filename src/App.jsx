@@ -9,6 +9,33 @@ function App() {
   const [activePage, setActivePage] = useState('Dashboard')
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
+  // Load currency from settings
+  const loadCurrency = () => {
+    const savedPrefs = localStorage.getItem('preferences')
+    if (savedPrefs) {
+      const prefs = JSON.parse(savedPrefs)
+      return prefs.currency || 'USD'
+    }
+    return 'USD'
+  }
+
+  const [currency, setCurrency] = useState(loadCurrency())
+
+  // Currency formatter function
+  const formatCurrency = (amount) => {
+    const symbols = {
+      USD: '$',
+      PHP: '₱',
+      EUR: '€',
+      GBP: '£',
+      JPY: '¥',
+      CNY: '¥',
+      AUD: 'A$',
+      CAD: 'C$'
+    }
+    return `${symbols[currency] || '$'}${parseFloat(amount).toFixed(2)}`
+  }
+
   // Centralized state for products, sales, and orders (empty for database connection)
   const [products, setProducts] = useState([])
   const [sales, setSales] = useState([])
@@ -42,6 +69,8 @@ function App() {
           sales={sales}
           orders={orders}
           lowStockProducts={lowStockProducts}
+          currency={currency}
+          formatCurrency={formatCurrency}
         />
       case 'Inventory':
         return <Inventory 
@@ -49,6 +78,8 @@ function App() {
           products={products}
           setProducts={setProducts}
           addProduct={addProduct}
+          currency={currency}
+          formatCurrency={formatCurrency}
         />
       case 'Sales':
         return <Sales 
@@ -59,9 +90,15 @@ function App() {
           setSales={setSales}
           orders={orders}
           setOrders={setOrders}
+          currency={currency}
+          formatCurrency={formatCurrency}
         />
       case 'Settings':
-        return <Settings closeSidebar={closeSidebar} />
+        return <Settings 
+          closeSidebar={closeSidebar} 
+          currency={currency}
+          setCurrency={setCurrency}
+        />
       default:
         return <Dashboard 
           closeSidebar={closeSidebar} 
@@ -69,6 +106,8 @@ function App() {
           sales={sales}
           orders={orders}
           lowStockProducts={lowStockProducts}
+          currency={currency}
+          formatCurrency={formatCurrency}
         />
     }
   }

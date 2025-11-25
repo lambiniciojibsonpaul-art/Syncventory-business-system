@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 
-const Dashboard = ({ products, sales, orders, lowStockProducts }) => {
+const Dashboard = ({ products, sales, orders, lowStockProducts, formatCurrency }) => {
   const [timeRange, setTimeRange] = useState('weekly') // weekly, monthly, yearly
 
   // Filter sales and orders by time range
@@ -47,9 +47,9 @@ const Dashboard = ({ products, sales, orders, lowStockProducts }) => {
 
   const stats = [
     { label: 'Total Products', value: products.length.toString(), icon: '📦', color: 'blue' },
-    { label: 'Total Revenue', value: `$${totalRevenue.toFixed(2)}`, icon: '💰', color: 'green' },
-    { label: 'Total Expenses', value: `$${totalExpenses.toFixed(2)}`, icon: '📦', color: 'red' },
-    { label: 'Net Profit', value: `$${netProfit.toFixed(2)}`, icon: '📈', color: netProfit >= 0 ? 'orange' : 'red' }
+    { label: 'Total Revenue', value: formatCurrency(totalRevenue), icon: '💰', color: 'green' },
+    { label: 'Total Expenses', value: formatCurrency(totalExpenses), icon: '📦', color: 'red' },
+    { label: 'Net Profit', value: formatCurrency(netProfit), icon: '📈', color: netProfit >= 0 ? 'orange' : 'red' }
   ]
 
   const colorClasses = {
@@ -148,7 +148,7 @@ const Dashboard = ({ products, sales, orders, lowStockProducts }) => {
             </div>
             <div className="flex justify-between items-center">
               <span className="text-gray-600">Total Value</span>
-              <span className="font-bold text-gray-900">${totalInventoryValue.toFixed(2)}</span>
+              <span className="font-bold text-gray-900">{formatCurrency(totalInventoryValue)}</span>
             </div>
             <div className="flex justify-between items-center">
               <span className="text-gray-600">Low Stock Items</span>
@@ -197,7 +197,7 @@ const Dashboard = ({ products, sales, orders, lowStockProducts }) => {
                   </span>
                 </div>
                 <div className="text-right">
-                  <div className="font-bold text-gray-900">${activity.total.toFixed(2)}</div>
+                  <div className="font-bold text-gray-900">{formatCurrency(activity.total)}</div>
                   <div className="text-xs text-gray-500">{activity.date} {activity.time}</div>
                 </div>
               </div>

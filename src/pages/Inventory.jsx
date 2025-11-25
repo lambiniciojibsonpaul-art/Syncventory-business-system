@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const Inventory = ({ closeSidebar, products, setProducts, addProduct }) => {
+const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurrency }) => {
   const [activeTab, setActiveTab] = useState('catalog')
   const [searchQuery, setSearchQuery] = useState('')
   const [showAddModal, setShowAddModal] = useState(false)
@@ -193,7 +193,7 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct }) => {
                   <h3 className="text-lg font-semibold text-gray-800 mb-2">{product.name}</h3>
                   <p className="text-gray-600 text-sm mb-3">{product.description}</p>
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-2xl font-bold text-blue-600">${product.price.toFixed(2)}</span>
+                    <span className="text-2xl font-bold text-blue-600">{formatCurrency(product.price)}</span>
                     <span className="text-sm text-gray-500">{product.category}</span>
                   </div>
                   <div className="flex justify-between items-center">

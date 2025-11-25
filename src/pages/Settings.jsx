@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const Settings = () => {
+const Settings = ({ currency, setCurrency }) => {
   const [activeTab, setActiveTab] = useState('profile')
   const [profile, setProfile] = useState({
     name: 'Admin User',
@@ -106,7 +106,10 @@ const Settings = () => {
 
   const handleSavePreferences = () => {
     localStorage.setItem('preferences', JSON.stringify(preferences))
-    alert('Preferences saved successfully!')
+    if (setCurrency) {
+      setCurrency(preferences.currency)
+    }
+    alert('Preferences saved successfully! Currency updated.')
   }
 
   const handleSignOut = () => {
