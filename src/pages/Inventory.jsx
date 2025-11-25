@@ -4,6 +4,10 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
   const [activeTab, setActiveTab] = useState('catalog')
   const [searchQuery, setSearchQuery] = useState('')
   const [showAddModal, setShowAddModal] = useState(false)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [selectedProduct, setSelectedProduct] = useState(null)
+  const [deletePassword, setDeletePassword] = useState('')
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -28,6 +32,62 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
       ...prev,
       [name]: value
     }))
+  }
+
+  const handleEditProduct = (product) => {
+    setSelectedProduct(product)
+    setFormData({
+      name: product.name,
+      description: product.description,
+      price: product.price,
+      costPrice: product.costPrice,
+      category: product.category,
+      stock: product.stock,
+      sku: product.sku,
+      minStock: product.minStock,
+      image: product.image
+    })
+    setShowEditModal(true)
+  }
+
+  const handleSaveEdit = () => {
+    if (!formData.price || !formData.costPrice) {
+      alert('Please fill in price and cost price')
+      return
+    }
+
+    setProducts(products.map(p => 
+      p.id === selectedProduct.id 
+        ? { ...p, price: parseFloat(formData.price), costPrice: parseFloat(formData.costPrice) }
+        : p
+    ))
+
+    setShowEditModal(false)
+    setSelectedProduct(null)
+    alert('Product updated successfully!')
+  }
+
+  const handleDeleteProduct = (product) => {
+    setSelectedProduct(product)
+    setShowDeleteModal(true)
+  }
+
+  const handleConfirmDelete = () => {
+    if (!deletePassword) {
+      alert('Please enter password')
+      return
+    }
+
+    if (deletePassword !== 'admin123') {
+      alert('Incorrect password')
+      return
+    }
+
+    setProducts(products.filter(p => p.id !== selectedProduct.id))
+    setShowDeleteModal(false)
+    setSelectedProduct(null)
+    setDeletePassword('')
+    alert('Product deleted successfully!')
   }
 
   const handleAddProduct = () => {
@@ -196,11 +256,25 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
                     <span className="text-2xl font-bold text-blue-600">{formatCurrency(product.price)}</span>
                     <span className="text-sm text-gray-500">{product.category}</span>
                   </div>
-                  <div className="flex justify-between items-center">
+                  <div className="flex justify-between items-center mb-3">
                     <span className="text-sm text-gray-500">Stock: {product.stock}</span>
                     <span className={`px-2 py-1 text-xs rounded-full ${getStockStatus(product.stock, product.minStock)}`}>
                       {product.stock === 0 ? 'Out of Stock' : product.stock <= product.minStock ? 'Low Stock' : 'In Stock'}
                     </span>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleEditProduct(product)}
+                      className="flex-1 px-3 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDeleteProduct(product)}
+                      className="flex-1 px-3 py-2 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700 transition-colors"
+                    >
+                      Delete
+                    </button>
                   </div>
                 </div>
               </div>
@@ -237,7 +311,6 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
@@ -251,11 +324,6 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
                       <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStockStatus(item.stock, item.minStock)}`}>
                         {item.stock === 0 ? 'Out of Stock' : item.stock <= item.minStock ? 'Low Stock' : 'In Stock'}
                       </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <button className="text-blue-600 hover:text-blue-900 mr-3">Add</button>
-                      <button className="text-orange-600 hover:text-orange-900 mr-3">Remove</button>
-                      <button className="text-green-600 hover:text-green-900">Edit</button>
                     </td>
                   </tr>
                 ))}
@@ -446,6 +514,154 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
                   className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
                   Add Product
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Product Modal */}
+      {showEditModal && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-gray-900">Edit Product</h2>
+                <button 
+                  onClick={() => {
+                    setShowEditModal(false)
+                    setSelectedProduct(null)
+                  }}
+                  className="text-gray-400 hover:text-gray-600 text-2xl"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Product Name</label>
+                  <input
+                    type="text"
+                    value={formData.name}
+                    readOnly
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 cursor-not-allowed"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Sale Price *</label>
+                  <input
+                    type="number"
+                    name="price"
+                    value={formData.price}
+                    onChange={handleInputChange}
+                    step="0.01"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="0.00"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Cost Price *</label>
+                  <input
+                    type="number"
+                    name="costPrice"
+                    value={formData.costPrice}
+                    onChange={handleInputChange}
+                    step="0.01"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="0.00"
+                  />
+                </div>
+
+                <div className="bg-gray-50 p-3 rounded-lg">
+                  <p className="text-sm text-gray-600">Current Stock: <span className="font-bold">{formData.stock}</span></p>
+                  <p className="text-xs text-gray-500 mt-1">Stock can only be updated through Orders</p>
+                </div>
+              </div>
+
+              <div className="flex gap-3 mt-6">
+                <button
+                  onClick={() => {
+                    setShowEditModal(false)
+                    setSelectedProduct(null)
+                  }}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSaveEdit}
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Product Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-gray-900">Delete Product</h2>
+                <button 
+                  onClick={() => {
+                    setShowDeleteModal(false)
+                    setSelectedProduct(null)
+                    setDeletePassword('')
+                  }}
+                  className="text-gray-400 hover:text-gray-600 text-2xl"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="mb-6">
+                <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+                  <p className="text-red-800 font-medium mb-2">⚠️ Warning</p>
+                  <p className="text-red-700 text-sm">
+                    You are about to delete: <span className="font-bold">{selectedProduct?.name}</span>
+                  </p>
+                  <p className="text-red-600 text-xs mt-2">This action cannot be undone.</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Enter Password to Confirm *
+                  </label>
+                  <input
+                    type="password"
+                    value={deletePassword}
+                    onChange={(e) => setDeletePassword(e.target.value)}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                    placeholder="Enter password"
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setShowDeleteModal(false)
+                    setSelectedProduct(null)
+                    setDeletePassword('')
+                  }}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleConfirmDelete}
+                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                >
+                  Delete Product
                 </button>
               </div>
             </div>
