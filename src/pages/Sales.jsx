@@ -12,10 +12,14 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
   const [deliveryReference, setDeliveryReference] = useState('')
   const [selectedPendingItems, setSelectedPendingItems] = useState([])
   const [saleItems, setSaleItems] = useState([{ product: '', quantity: '', price: 0 }])
-  const [orderItems, setOrderItems] = useState([{ product: '', quantity: '', price: '', shippingDays: '' }])
+  const [orderItems, setOrderItems] = useState([{ product: '', quantity: '', price: '' }])
   const [description, setDescription] = useState('')
   const [orderDescription, setOrderDescription] = useState('')
   const [filterDate, setFilterDate] = useState('')
+  const [saleSearchTerms, setSaleSearchTerms] = useState({})
+  const [orderSearchTerms, setOrderSearchTerms] = useState({})
+  const [showSaleDropdown, setShowSaleDropdown] = useState({})
+  const [showOrderDropdown, setShowOrderDropdown] = useState({})
 
   // Use products from props
   const availableProducts = products
@@ -29,7 +33,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
   }
 
   const addOrderItem = () => {
-    setOrderItems([...orderItems, { product: '', quantity: '', price: '', shippingDays: '' }])
+    setOrderItems([...orderItems, { product: '', quantity: '', price: '' }])
   }
 
   const removeOrderItem = (index) => {
@@ -43,7 +47,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
     if (field === 'product') {
       const product = products.find(p => p.name === value)
       if (product) {
-        newItems[index].price = product.price
+        newItems[index].price = product.costPrice
       }
     }
     
@@ -73,7 +77,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
   }
 
   const handleCreateOrder = () => {
-    if (orderItems.some(item => !item.product || !item.quantity || parseInt(item.quantity) <= 0 || !item.price || parseFloat(item.price) <= 0 || !item.shippingDays || parseInt(item.shippingDays) <= 0)) {
+    if (orderItems.some(item => !item.product || !item.quantity || parseInt(item.quantity) <= 0 || !item.price || parseFloat(item.price) <= 0)) {
       alert('Please fill in all order items correctly')
       return
     }
@@ -90,7 +94,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
 
     setPendingOrders([newOrder, ...pendingOrders])
     setShowOrderModal(false)
-    setOrderItems([{ product: '', quantity: '', price: '', shippingDays: '' }])
+    setOrderItems([{ product: '', quantity: '', price: '' }])
     setOrderDescription('')
     alert('Order created! Please confirm delivery to add to orders table.')
   }
@@ -337,22 +341,42 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
 
                 {saleItems.map((item, index) => (
                   <div key={index} className="flex gap-3 items-end p-4 bg-gray-50 rounded-lg">
-                    <div className="flex-1">
+                    <div className="flex-1 relative">
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Product <span className="text-red-500">*</span>
                       </label>
-                      <select
-                        value={item.product}
-                        onChange={(e) => updateSaleItem(index, 'product', e.target.value)}
+                      <input
+                        type="text"
+                        value={saleSearchTerms[index] !== undefined ? saleSearchTerms[index] : item.product}
+                        onChange={(e) => {
+                          setSaleSearchTerms({...saleSearchTerms, [index]: e.target.value})
+                          setShowSaleDropdown({...showSaleDropdown, [index]: true})
+                        }}
+                        onFocus={() => setShowSaleDropdown({...showSaleDropdown, [index]: true})}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      >
-                        <option value="">Select product</option>
-                        {availableProducts.map((product) => (
-                          <option key={product.id} value={product.name}>
-                            {product.name} - ${product.price}
-                          </option>
-                        ))}
-                      </select>
+                        placeholder="Search product..."
+                      />
+                      {showSaleDropdown[index] && (
+                        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                          {availableProducts
+                            .filter(product => 
+                              product.name.toLowerCase().includes((saleSearchTerms[index] || '').toLowerCase())
+                            )
+                            .map((product) => (
+                              <div
+                                key={product.id}
+                                onClick={() => {
+                                  updateSaleItem(index, 'product', product.name)
+                                  setSaleSearchTerms({...saleSearchTerms, [index]: product.name})
+                                  setShowSaleDropdown({...showSaleDropdown, [index]: false})
+                                }}
+                                className="px-4 py-2 hover:bg-blue-50 cursor-pointer"
+                              >
+                                {product.name} - ${product.price}
+                              </div>
+                            ))}
+                        </div>
+                      )}
                     </div>
                     
                     <div className="w-24">
@@ -458,22 +482,42 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
 
                 {orderItems.map((item, index) => (
                   <div key={index} className="flex gap-3 items-end p-4 bg-gray-50 rounded-lg">
-                    <div className="flex-1">
+                    <div className="flex-1 relative">
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Product <span className="text-red-500">*</span>
                       </label>
-                      <select
-                        value={item.product}
-                        onChange={(e) => updateOrderItem(index, 'product', e.target.value)}
+                      <input
+                        type="text"
+                        value={orderSearchTerms[index] !== undefined ? orderSearchTerms[index] : item.product}
+                        onChange={(e) => {
+                          setOrderSearchTerms({...orderSearchTerms, [index]: e.target.value})
+                          setShowOrderDropdown({...showOrderDropdown, [index]: true})
+                        }}
+                        onFocus={() => setShowOrderDropdown({...showOrderDropdown, [index]: true})}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      >
-                        <option value="">Select product</option>
-                        {availableProducts.map((product) => (
-                          <option key={product.id} value={product.name}>
-                            {product.name}
-                          </option>
-                        ))}
-                      </select>
+                        placeholder="Search product..."
+                      />
+                      {showOrderDropdown[index] && (
+                        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                          {availableProducts
+                            .filter(product => 
+                              product.name.toLowerCase().includes((orderSearchTerms[index] || '').toLowerCase())
+                            )
+                            .map((product) => (
+                              <div
+                                key={product.id}
+                                onClick={() => {
+                                  updateOrderItem(index, 'product', product.name)
+                                  setOrderSearchTerms({...orderSearchTerms, [index]: product.name})
+                                  setShowOrderDropdown({...showOrderDropdown, [index]: false})
+                                }}
+                                className="px-4 py-2 hover:bg-blue-50 cursor-pointer"
+                              >
+                                {product.name}
+                              </div>
+                            ))}
+                        </div>
+                      )}
                     </div>
                     
                     <div className="w-24">
@@ -492,31 +536,11 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
 
                     <div className="w-28">
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Price <span className="text-red-500">*</span>
+                        Subtotal
                       </label>
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={item.price}
-                        onChange={(e) => updateOrderItem(index, 'price', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        placeholder="0.00"
-                      />
-                    </div>
-
-                    <div className="w-24">
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Days <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        value={item.shippingDays}
-                        onChange={(e) => updateOrderItem(index, 'shippingDays', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        placeholder="1"
-                      />
+                      <div className="px-4 py-2 bg-gray-100 rounded-lg text-gray-900 font-semibold">
+                        ${(item.price * (parseInt(item.quantity) || 0)).toFixed(2)}
+                      </div>
                     </div>
 
                     {orderItems.length > 1 && (
