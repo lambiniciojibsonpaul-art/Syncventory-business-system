@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const Inventory = ({ closeSidebar }) => {
+const Inventory = ({ closeSidebar, products, setProducts, addProduct }) => {
   const [activeTab, setActiveTab] = useState('catalog')
   const [searchQuery, setSearchQuery] = useState('')
   const [showAddModal, setShowAddModal] = useState(false)
@@ -8,21 +8,13 @@ const Inventory = ({ closeSidebar }) => {
     name: '',
     description: '',
     price: '',
+    costPrice: '',
     category: '',
     stock: '',
     sku: '',
     minStock: '',
     image: 'https://via.placeholder.com/150'
   })
-
-  const [products, setProducts] = useState([
-    { id: 1, name: 'Sample Product 1', sku: 'SKU-001', description: 'High-quality product with excellent features', price: 299.99, category: 'Electronics', stock: 45, minStock: 10, image: 'https://via.placeholder.com/150' },
-    { id: 2, name: 'Sample Product 2', sku: 'SKU-002', description: 'Premium quality with modern design', price: 149.99, category: 'Accessories', stock: 120, minStock: 20, image: 'https://via.placeholder.com/150' },
-    { id: 3, name: 'Sample Product 3', sku: 'SKU-003', description: 'Best seller with great customer reviews', price: 499.99, category: 'Electronics', stock: 30, minStock: 15, image: 'https://via.placeholder.com/150' },
-    { id: 4, name: 'Sample Product 4', sku: 'SKU-004', description: 'Affordable and reliable for everyday use', price: 79.99, category: 'Home & Garden', stock: 200, minStock: 50, image: 'https://via.placeholder.com/150' },
-    { id: 5, name: 'Sample Product 5', sku: 'SKU-005', description: 'Professional grade with warranty', price: 899.99, category: 'Electronics', stock: 15, minStock: 10, image: 'https://via.placeholder.com/150' },
-    { id: 6, name: 'Sample Product 6', sku: 'SKU-006', description: 'Compact design with powerful performance', price: 199.99, category: 'Accessories', stock: 80, minStock: 25, image: 'https://via.placeholder.com/150' },
-  ])
 
   const filteredProducts = products.filter(item => 
     item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -45,10 +37,10 @@ const Inventory = ({ closeSidebar }) => {
     }
 
     const newProduct = {
-      id: products.length + 1,
       name: formData.name,
       description: formData.description,
       price: parseFloat(formData.price),
+      costPrice: parseFloat(formData.costPrice) || parseFloat(formData.price) * 0.7,
       category: formData.category,
       stock: parseInt(formData.stock),
       sku: formData.sku,
@@ -56,12 +48,13 @@ const Inventory = ({ closeSidebar }) => {
       image: formData.image
     }
 
-    setProducts(prev => [...prev, newProduct])
+    addProduct(newProduct)
     setShowAddModal(false)
     setFormData({
       name: '',
       description: '',
       price: '',
+      costPrice: '',
       category: '',
       stock: '',
       sku: '',
@@ -326,7 +319,7 @@ const Inventory = ({ closeSidebar }) => {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Price *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Sale Price *</label>
                     <input
                       type="number"
                       name="price"
@@ -338,6 +331,21 @@ const Inventory = ({ closeSidebar }) => {
                     />
                   </div>
 
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Cost Price</label>
+                    <input
+                      type="number"
+                      name="costPrice"
+                      value={formData.costPrice}
+                      onChange={handleInputChange}
+                      step="0.01"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="0.00"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
                     <select

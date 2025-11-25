@@ -1,8 +1,6 @@
 import { useState } from 'react'
 
-const Sales = ({ closeSidebar }) => {
-  const [sales, setSales] = useState([])
-  const [orders, setOrders] = useState([])
+const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, orders, setOrders }) => {
   const [pendingSales, setPendingSales] = useState([])
   const [pendingOrders, setPendingOrders] = useState([])
   const [activeTableTab, setActiveTableTab] = useState('sales')
@@ -19,15 +17,8 @@ const Sales = ({ closeSidebar }) => {
   const [orderDescription, setOrderDescription] = useState('')
   const [filterDate, setFilterDate] = useState('')
 
-  // Sample products (in real app, this would come from Product component or database)
-  const availableProducts = [
-    { id: 1, name: 'Sample Product 1', price: 299.99 },
-    { id: 2, name: 'Sample Product 2', price: 149.99 },
-    { id: 3, name: 'Sample Product 3', price: 499.99 },
-    { id: 4, name: 'Sample Product 4', price: 79.99 },
-    { id: 5, name: 'Sample Product 5', price: 899.99 },
-    { id: 6, name: 'Sample Product 6', price: 199.99 },
-  ]
+  // Use products from props
+  const availableProducts = products
 
   const addSaleItem = () => {
     setSaleItems([...saleItems, { product: '', quantity: '', price: 0 }])
@@ -50,7 +41,7 @@ const Sales = ({ closeSidebar }) => {
     newItems[index][field] = value
     
     if (field === 'product') {
-      const product = availableProducts.find(p => p.name === value)
+      const product = products.find(p => p.name === value)
       if (product) {
         newItems[index].price = product.price
       }
@@ -64,7 +55,7 @@ const Sales = ({ closeSidebar }) => {
     newItems[index][field] = value
     
     if (field === 'product') {
-      const product = availableProducts.find(p => p.name === value)
+      const product = products.find(p => p.name === value)
       if (product) {
         newItems[index].price = product.price
       }
@@ -146,12 +137,19 @@ const Sales = ({ closeSidebar }) => {
     const confirmedSales = pendingSales.filter(sale => selectedPendingItems.includes(sale.id))
     const remainingPending = pendingSales.filter(sale => !selectedPendingItems.includes(sale.id))
     
+    // Update inventory: decrease stock for each sold item
+    confirmedSales.forEach(sale => {
+      sale.items.forEach(item => {
+        updateProductStock(item.product, -parseInt(item.quantity))
+      })
+    })
+    
     setSales([...confirmedSales, ...sales])
     setPendingSales(remainingPending)
     setSelectedPendingItems([])
     setConfirmPassword('')
     setShowConfirmSaleModal(false)
-    alert(`${confirmedSales.length} sale(s) confirmed successfully!`)
+    alert(`${confirmedSales.length} sale(s) confirmed successfully! Inventory updated.`)
   }
 
   const handleConfirmOrders = () => {
@@ -172,12 +170,19 @@ const Sales = ({ closeSidebar }) => {
     }))
     const remainingPending = pendingOrders.filter(order => !selectedPendingItems.includes(order.id))
     
+    // Update inventory: increase stock for each delivered order item
+    confirmedOrders.forEach(order => {
+      order.items.forEach(item => {
+        updateProductStock(item.product, parseInt(item.quantity))
+      })
+    })
+    
     setOrders([...confirmedOrders, ...orders])
     setPendingOrders(remainingPending)
     setSelectedPendingItems([])
     setDeliveryReference('')
     setShowConfirmOrderModal(false)
-    alert(`${confirmedOrders.length} order(s) confirmed as delivered!`)
+    alert(`${confirmedOrders.length} order(s) confirmed as delivered! Inventory updated.`)
   }
 
   const toggleSelectPendingItem = (id) => {
@@ -190,8 +195,14 @@ const Sales = ({ closeSidebar }) => {
     ? sales.filter(sale => sale.date === new Date(filterDate).toLocaleDateString())
     : sales
 
-  const totalRevenue = filteredSales.reduce((sum, sale) => sum + sale.total, 0).toFixed(2)
-  const totalOrders = filteredSales.length
+  const filteredOrders = filterDate
+    ? orders.filter(order => order.date === new Date(filterDate).toLocaleDateString())
+    : orders
+
+  // Calculate financial metrics
+  const totalRevenue = filteredSales.reduce((sum, sale) => sum + sale.total, 0)
+  const totalExpenses = filteredOrders.reduce((sum, order) => sum + order.total, 0)
+  const netProfit = totalRevenue - totalExpenses
 
   return (
     <div>
@@ -234,12 +245,12 @@ const Sales = ({ closeSidebar }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center text-xl">💰</div>
-              <h3 className="font-semibold text-gray-900">Total Sales</h3>
+              <h3 className="font-semibold text-gray-900">Total Revenue</h3>
             </div>
             {pendingSales.length > 0 && (
               <button
@@ -253,14 +264,14 @@ const Sales = ({ closeSidebar }) => {
               </button>
             )}
           </div>
-          <p className="text-3xl font-bold text-gray-900 mb-1">${totalRevenue}</p>
-          <p className="text-sm text-gray-500">All time</p>
+          <p className="text-3xl font-bold text-gray-900 mb-1">${totalRevenue.toFixed(2)}</p>
+          <p className="text-sm text-gray-500">From {filteredSales.length} sales</p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-xl">📊</div>
-              <h3 className="font-semibold text-gray-900">Total Orders</h3>
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center text-xl">📦</div>
+              <h3 className="font-semibold text-gray-900">Total Expenses</h3>
             </div>
             {pendingOrders.length > 0 && (
               <button
@@ -274,8 +285,20 @@ const Sales = ({ closeSidebar }) => {
               </button>
             )}
           </div>
-          <p className="text-3xl font-bold text-gray-900 mb-1">{totalOrders}</p>
-          <p className="text-sm text-gray-500">All time</p>
+          <p className="text-3xl font-bold text-gray-900 mb-1">${totalExpenses.toFixed(2)}</p>
+          <p className="text-sm text-gray-500">From {filteredOrders.length} orders</p>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <div className="flex items-center space-x-3 mb-4">
+            <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${netProfit >= 0 ? 'from-blue-500 to-blue-600' : 'from-orange-500 to-orange-600'} flex items-center justify-center text-xl`}>
+              {netProfit >= 0 ? '📈' : '📉'}
+            </div>
+            <h3 className="font-semibold text-gray-900">Net Profit</h3>
+          </div>
+          <p className={`text-3xl font-bold mb-1 ${netProfit >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
+            ${netProfit.toFixed(2)}
+          </p>
+          <p className="text-sm text-gray-500">Revenue - Expenses</p>
         </div>
       </div>
 
