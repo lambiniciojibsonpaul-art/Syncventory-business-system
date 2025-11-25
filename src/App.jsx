@@ -12,6 +12,11 @@ function App() {
   const [activePage, setActivePage] = useState('Dashboard')
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
+  // Centralized state for products, sales, and orders
+  const [products, setProducts] = useState([])
+  const [sales, setSales] = useState([])
+  const [orders, setOrders] = useState([])
+
   // Check if user is already logged in
   useEffect(() => {
     const user = localStorage.getItem('currentUser')
@@ -20,6 +25,40 @@ function App() {
       setIsAuthenticated(true)
     }
   }, [])
+
+  // Load user-specific data when authenticated
+  useEffect(() => {
+    if (isAuthenticated && currentUser) {
+      const userProducts = localStorage.getItem(`${currentUser.email}_products`)
+      const userSales = localStorage.getItem(`${currentUser.email}_sales`)
+      const userOrders = localStorage.getItem(`${currentUser.email}_orders`)
+
+      if (userProducts) setProducts(JSON.parse(userProducts))
+      if (userSales) setSales(JSON.parse(userSales))
+      if (userOrders) setOrders(JSON.parse(userOrders))
+    }
+  }, [isAuthenticated, currentUser])
+
+  // Save products to localStorage whenever they change
+  useEffect(() => {
+    if (isAuthenticated && currentUser) {
+      localStorage.setItem(`${currentUser.email}_products`, JSON.stringify(products))
+    }
+  }, [products, isAuthenticated, currentUser])
+
+  // Save sales to localStorage whenever they change
+  useEffect(() => {
+    if (isAuthenticated && currentUser) {
+      localStorage.setItem(`${currentUser.email}_sales`, JSON.stringify(sales))
+    }
+  }, [sales, isAuthenticated, currentUser])
+
+  // Save orders to localStorage whenever they change
+  useEffect(() => {
+    if (isAuthenticated && currentUser) {
+      localStorage.setItem(`${currentUser.email}_orders`, JSON.stringify(orders))
+    }
+  }, [orders, isAuthenticated, currentUser])
 
   // Load currency from settings
   const loadCurrency = () => {
@@ -47,11 +86,6 @@ function App() {
     }
     return `${symbols[currency] || '$'}${parseFloat(amount).toFixed(2)}`
   }
-
-  // Centralized state for products, sales, and orders (empty for database connection)
-  const [products, setProducts] = useState([])
-  const [sales, setSales] = useState([])
-  const [orders, setOrders] = useState([])
 
   // Function to update product stock (positive = increase, negative = decrease)
   const updateProductStock = (productName, quantityChange) => {
@@ -140,6 +174,10 @@ function App() {
     setCurrentUser(null)
     setIsAuthenticated(false)
     setActivePage('Dashboard')
+    // Clear data states (but keep in localStorage for next login)
+    setProducts([])
+    setSales([])
+    setOrders([])
   }
 
   // Show auth page if not authenticated
