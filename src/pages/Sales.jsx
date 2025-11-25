@@ -77,6 +77,11 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
   }
 
   const handleCreateOrder = () => {
+    if (!orderDescription.trim()) {
+      alert('Please enter a description')
+      return
+    }
+    
     if (orderItems.some(item => !item.product || !item.quantity || parseInt(item.quantity) <= 0 || !item.price || parseFloat(item.price) <= 0)) {
       alert('Please fill in all order items correctly')
       return
@@ -100,6 +105,11 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
   }
 
   const handleCreateSale = () => {
+    if (!description.trim()) {
+      alert('Please enter a description')
+      return
+    }
+    
     if (saleItems.some(item => !item.product || !item.quantity || parseInt(item.quantity) <= 0)) {
       alert('Please fill in all sale items correctly')
       return
@@ -324,7 +334,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Description (Optional)
+                    Description <span className="text-red-500">*</span>
                   </label>
                   <textarea
                     value={description}
@@ -465,7 +475,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Description (Optional)
+                    Description <span className="text-red-500">*</span>
                   </label>
                   <textarea
                     value={orderDescription}
