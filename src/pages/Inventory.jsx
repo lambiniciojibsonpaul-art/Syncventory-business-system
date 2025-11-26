@@ -3,6 +3,7 @@ import { useState } from 'react'
 const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurrency }) => {
   const [activeTab, setActiveTab] = useState('catalog')
   const [searchQuery, setSearchQuery] = useState('')
+  const [currentPage, setCurrentPage] = useState(1)
   const [showAddModal, setShowAddModal] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
@@ -130,6 +131,15 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
     return saved ? JSON.parse(saved).lowStockThreshold : 10
   })()
 
+  // Get items per page from preferences (only for Stock Management tab)
+  const itemsPerPageFromSettings = (() => {
+    const saved = localStorage.getItem('preferences')
+    return saved ? JSON.parse(saved).itemsPerPage : 10
+  })()
+
+  // Product Catalog always shows 9 items (fixed), Stock Management uses settings
+  const itemsPerPage = activeTab === 'catalog' ? 9 : itemsPerPageFromSettings
+
   const totalItems = products.reduce((sum, item) => sum + item.stock, 0)
   const lowStockItems = products.filter(item => item.stock <= lowStockThreshold && item.stock > 0).length
   const outOfStockItems = products.filter(item => item.stock === 0).length
@@ -138,6 +148,26 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
     if (stock === 0) return 'bg-red-50 text-red-600'
     if (stock <= lowStockThreshold) return 'bg-orange-50 text-orange-600'
     return 'bg-green-50 text-green-600'
+  }
+
+  // Pagination logic
+  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage)
+  const startIndex = (currentPage - 1) * itemsPerPage
+  const endIndex = startIndex + itemsPerPage
+  const paginatedProducts = filteredProducts.slice(startIndex, endIndex)
+
+  const handlePreviousPage = () => {
+    setCurrentPage(prev => Math.max(1, prev - 1))
+  }
+
+  const handleNextPage = () => {
+    setCurrentPage(prev => Math.min(totalPages, prev + 1))
+  }
+
+  // Reset to page 1 when search query changes
+  const handleSearchChange = (e) => {
+    setSearchQuery(e.target.value)
+    setCurrentPage(1)
   }
 
   return (
@@ -230,7 +260,7 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
                 type="text"
                 placeholder="Search by name, SKU, or category..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={handleSearchChange}
                 className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               <svg className="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -255,7 +285,7 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredProducts.map(product => (
+            {paginatedProducts.map(product => (
               <div key={product.id} className="bg-white rounded-lg shadow-md overflow-hidden">
                 <img src={product.image} alt={product.name} className="w-full h-48 object-cover" />
                 <div className="p-4">
@@ -289,6 +319,34 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
               </div>
             ))}
           </div>
+
+          {/* Pagination Controls */}
+          {filteredProducts.length > 0 && (
+            <div className="mt-6 flex justify-between items-center">
+              <div className="text-sm text-gray-600">
+                Showing {startIndex + 1} to {Math.min(endIndex, filteredProducts.length)} of {filteredProducts.length} products
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={handlePreviousPage}
+                  disabled={currentPage === 1}
+                  className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  Previous
+                </button>
+                <span className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg">
+                  Page {currentPage} of {totalPages}
+                </span>
+                <button
+                  onClick={handleNextPage}
+                  disabled={currentPage === totalPages}
+                  className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </>
       )}
 
@@ -302,7 +360,7 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
                 type="text"
                 placeholder="Search by name, SKU, or category..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={handleSearchChange}
                 className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               <svg className="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -323,7 +381,7 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {filteredProducts.map(item => (
+                {paginatedProducts.map(item => (
                   <tr key={item.id}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{item.name}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{item.sku}</td>
@@ -339,6 +397,34 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
               </tbody>
             </table>
           </div>
+
+          {/* Pagination Controls */}
+          {filteredProducts.length > 0 && (
+            <div className="mt-6 flex justify-between items-center">
+              <div className="text-sm text-gray-600">
+                Showing {startIndex + 1} to {Math.min(endIndex, filteredProducts.length)} of {filteredProducts.length} products
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={handlePreviousPage}
+                  disabled={currentPage === 1}
+                  className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  Previous
+                </button>
+                <span className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg">
+                  Page {currentPage} of {totalPages}
+                </span>
+                <button
+                  onClick={handleNextPage}
+                  disabled={currentPage === totalPages}
+                  className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </>
       )}
 

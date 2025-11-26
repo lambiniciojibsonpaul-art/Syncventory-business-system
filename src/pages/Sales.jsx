@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, orders, setOrders, pendingSales, setPendingSales, pendingOrders, setPendingOrders, formatCurrency }) => {
   const [activeTableTab, setActiveTableTab] = useState('sales')
+  const [currentPage, setCurrentPage] = useState(1)
   const [showSaleModal, setShowSaleModal] = useState(false)
   const [showOrderModal, setShowOrderModal] = useState(false)
   const [showConfirmSaleModal, setShowConfirmSaleModal] = useState(false)
@@ -230,6 +231,44 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
     ? orders.filter(order => order.date === new Date(filterDate).toLocaleDateString())
     : orders
 
+  // Get items per page from preferences
+  const itemsPerPage = (() => {
+    const saved = localStorage.getItem('preferences')
+    return saved ? JSON.parse(saved).itemsPerPage : 10
+  })()
+
+  // Pagination logic for sales
+  const totalSalesPages = Math.ceil(filteredSales.length / itemsPerPage)
+  const salesStartIndex = (currentPage - 1) * itemsPerPage
+  const salesEndIndex = salesStartIndex + itemsPerPage
+  const paginatedSales = filteredSales.slice(salesStartIndex, salesEndIndex)
+
+  // Pagination logic for orders
+  const totalOrdersPages = Math.ceil(filteredOrders.length / itemsPerPage)
+  const ordersStartIndex = (currentPage - 1) * itemsPerPage
+  const ordersEndIndex = ordersStartIndex + itemsPerPage
+  const paginatedOrders = filteredOrders.slice(ordersStartIndex, ordersEndIndex)
+
+  const handlePreviousPage = () => {
+    setCurrentPage(prev => Math.max(1, prev - 1))
+  }
+
+  const handleNextPage = () => {
+    const maxPages = activeTableTab === 'sales' ? totalSalesPages : totalOrdersPages
+    setCurrentPage(prev => Math.min(maxPages, prev + 1))
+  }
+
+  // Reset to page 1 when switching tabs or changing filters
+  const handleTabChange = (tab) => {
+    setActiveTableTab(tab)
+    setCurrentPage(1)
+  }
+
+  const handleDateFilterChange = (e) => {
+    setFilterDate(e.target.value)
+    setCurrentPage(1)
+  }
+
   // Calculate financial metrics
   const totalRevenue = filteredSales.reduce((sum, sale) => sum + sale.total, 0)
   const totalExpenses = filteredOrders.reduce((sum, order) => sum + order.total, 0)
@@ -248,7 +287,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
           <input
             type="date"
             value={filterDate}
-            onChange={(e) => setFilterDate(e.target.value)}
+            onChange={handleDateFilterChange}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           {filterDate && (
@@ -619,7 +658,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
         <div className="border-b border-gray-200">
           <div className="flex">
             <button
-              onClick={() => setActiveTableTab('sales')}
+              onClick={() => handleTabChange('sales')}
               className={`px-6 py-4 text-sm font-medium transition-colors ${
                 activeTableTab === 'sales'
                   ? 'border-b-2 border-blue-600 text-blue-600'
@@ -629,7 +668,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
               💰 Sales
             </button>
             <button
-              onClick={() => setActiveTableTab('orders')}
+              onClick={() => handleTabChange('orders')}
               className={`px-6 py-4 text-sm font-medium transition-colors ${
                 activeTableTab === 'orders'
                   ? 'border-b-2 border-green-600 text-green-600'
@@ -659,7 +698,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
-                    {filteredSales.map((sale) => (
+                    {paginatedSales.map((sale) => (
                       <tr key={sale.id} className="hover:bg-gray-50">
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#{sale.id}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{sale.date}</td>
@@ -679,12 +718,38 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                 </table>
               </div>
             )}
+            {filteredSales.length > 0 && (
+              <div className="p-4 border-t border-gray-200 flex justify-between items-center">
+                <div className="text-sm text-gray-600">
+                  Showing {salesStartIndex + 1} to {Math.min(salesEndIndex, filteredSales.length)} of {filteredSales.length} sales
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={handlePreviousPage}
+                    disabled={currentPage === 1}
+                    className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    Previous
+                  </button>
+                  <span className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg">
+                    Page {currentPage} of {totalSalesPages}
+                  </span>
+                  <button
+                    onClick={handleNextPage}
+                    disabled={currentPage === totalSalesPages}
+                    className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </>
         )}
 
         {activeTableTab === 'orders' && (
           <>
-            {orders.length === 0 ? (
+            {filteredOrders.length === 0 ? (
               <p className="text-gray-500 text-center py-12">No orders found.</p>
             ) : (
               <div className="overflow-x-auto">
@@ -701,7 +766,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
-                    {orders.map((order) => (
+                    {paginatedOrders.map((order) => (
                       <tr key={order.id} className="hover:bg-gray-50">
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#{order.id}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{order.date}</td>
@@ -724,6 +789,32 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                     ))}
                   </tbody>
                 </table>
+              </div>
+            )}
+            {filteredOrders.length > 0 && (
+              <div className="p-4 border-t border-gray-200 flex justify-between items-center">
+                <div className="text-sm text-gray-600">
+                  Showing {ordersStartIndex + 1} to {Math.min(ordersEndIndex, filteredOrders.length)} of {filteredOrders.length} orders
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={handlePreviousPage}
+                    disabled={currentPage === 1}
+                    className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    Previous
+                  </button>
+                  <span className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg">
+                    Page {currentPage} of {totalOrdersPages}
+                  </span>
+                  <button
+                    onClick={handleNextPage}
+                    disabled={currentPage === totalOrdersPages}
+                    className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    Next
+                  </button>
+                </div>
               </div>
             )}
           </>
