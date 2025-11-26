@@ -131,7 +131,7 @@ const Dashboard = ({ products, sales, orders, lowStockProducts, formatCurrency }
             {lowStockProducts.map(product => (
               <div key={product.id} className="flex justify-between items-center bg-white rounded-lg p-3">
                 <span className="font-medium text-gray-900">{product.name}</span>
-                <span className="text-sm text-yellow-700">Stock: {product.stock} (Min: {product.minStock})</span>
+                <span className="text-sm text-yellow-700">Stock: {product.stock}</span>
               </div>
             ))}
           </div>
