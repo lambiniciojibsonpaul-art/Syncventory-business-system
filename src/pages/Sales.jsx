@@ -87,21 +87,25 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
       return
     }
 
-    const newOrder = {
-      id: pendingOrders.length + orders.length + 1,
-      date: new Date().toLocaleDateString(),
-      time: new Date().toLocaleTimeString(),
-      items: orderItems,
-      description: orderDescription,
-      total: parseFloat(calculateOrderTotal()),
-      status: 'Pending Delivery'
-    }
+    const currentDate = new Date().toLocaleDateString()
+    const currentTime = new Date().toLocaleTimeString()
 
-    setPendingOrders([newOrder, ...pendingOrders])
+    // Create separate order for each item
+    const newOrders = orderItems.map((item, index) => ({
+      id: pendingOrders.length + orders.length + index + 1,
+      date: currentDate,
+      time: currentTime,
+      items: [item], // Single item per order
+      description: orderDescription,
+      total: parseFloat(item.price) * parseInt(item.quantity),
+      status: 'Pending Delivery'
+    }))
+
+    setPendingOrders([...newOrders, ...pendingOrders])
     setShowOrderModal(false)
     setOrderItems([{ product: '', quantity: '', price: '' }])
     setOrderDescription('')
-    alert('Order created! Please confirm delivery to add to orders table.')
+    alert(`${newOrders.length} order(s) created! Please confirm delivery to add to orders table.`)
   }
 
   const handleCreateSale = () => {
@@ -127,21 +131,25 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
       }
     }
 
-    const newSale = {
-      id: pendingSales.length + sales.length + 1,
-      date: new Date().toLocaleDateString(),
-      time: new Date().toLocaleTimeString(),
-      items: saleItems,
-      description: description,
-      total: parseFloat(calculateTotal()),
-      status: 'Pending Confirmation'
-    }
+    const currentDate = new Date().toLocaleDateString()
+    const currentTime = new Date().toLocaleTimeString()
 
-    setPendingSales([newSale, ...pendingSales])
+    // Create separate sale for each item
+    const newSales = saleItems.map((item, index) => ({
+      id: pendingSales.length + sales.length + index + 1,
+      date: currentDate,
+      time: currentTime,
+      items: [item], // Single item per sale
+      description: description,
+      total: parseFloat(item.price) * parseInt(item.quantity),
+      status: 'Pending Confirmation'
+    }))
+
+    setPendingSales([...newSales, ...pendingSales])
     setShowSaleModal(false)
     setSaleItems([{ product: '', quantity: '', price: 0 }])
     setDescription('')
-    alert('Sale created! Please confirm to add to sales table.')
+    alert(`${newSales.length} sale(s) created! Please confirm to add to sales table.`)
   }
 
   const handleConfirmSales = () => {
@@ -394,7 +402,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                                 }}
                                 className="px-4 py-2 hover:bg-blue-50 cursor-pointer"
                               >
-                                {product.name} - ${product.price}
+                                {product.name}
                               </div>
                             ))}
                         </div>
