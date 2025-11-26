@@ -692,7 +692,9 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item Price</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
                     </tr>
@@ -705,7 +707,17 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{sale.time}</td>
                         <td className="px-6 py-4 text-sm text-gray-600">
                           {sale.items.map((item, idx) => (
-                            <div key={idx}>{item.product} x{item.quantity}</div>
+                            <div key={idx}>{item.product}</div>
+                          ))}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-600">
+                          {sale.items.map((item, idx) => (
+                            <div key={idx}>{item.quantity}</div>
+                          ))}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-600">
+                          {sale.items.map((item, idx) => (
+                            <div key={idx}>{formatCurrency(item.price)}</div>
                           ))}
                         </td>
                         <td className="px-6 py-4 text-sm text-gray-600">
@@ -759,7 +771,9 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item Price</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reference</th>
@@ -773,9 +787,17 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{order.time}</td>
                         <td className="px-6 py-4 text-sm text-gray-600">
                           {order.items.map((item, idx) => (
-                            <div key={idx}>
-                              {item.product} x{item.quantity} (${item.price}) - {item.shippingDays} days
-                            </div>
+                            <div key={idx}>{item.product}</div>
+                          ))}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-600">
+                          {order.items.map((item, idx) => (
+                            <div key={idx}>{item.quantity}</div>
+                          ))}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-600">
+                          {order.items.map((item, idx) => (
+                            <div key={idx}>{formatCurrency(item.price)}</div>
                           ))}
                         </td>
                         <td className="px-6 py-4 text-sm text-gray-600">
@@ -1004,7 +1026,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                           <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600">{order.date}</td>
                           <td className="px-4 py-3 text-sm text-gray-600">
                             {order.items.map((item, idx) => (
-                              <div key={idx}>{item.product} x{item.quantity} - {item.shippingDays} days</div>
+                              <div key={idx}>{item.product} x{item.quantity}</div>
                             ))}
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap text-sm font-bold text-gray-900">{formatCurrency(order.total)}</td>
