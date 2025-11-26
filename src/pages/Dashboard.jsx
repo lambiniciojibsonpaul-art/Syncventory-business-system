@@ -61,7 +61,10 @@ const Dashboard = ({ products, sales, orders, lowStockProducts, formatCurrency }
   }
 
   // Get recent activity (last 5 sales and orders combined)
-  const recentActivity = [...sales, ...orders]
+  const recentActivity = [
+    ...sales.map(s => ({ ...s, type: 'Sales' })),
+    ...orders.map(o => ({ ...o, type: 'Order' }))
+  ]
     .sort((a, b) => {
       const dateA = new Date(`${a.date} ${a.time}`)
       const dateB = new Date(`${b.date} ${b.time}`)
@@ -188,9 +191,9 @@ const Dashboard = ({ products, sales, orders, lowStockProducts, formatCurrency }
               <div key={index} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
                 <div>
                   <span className={`inline-block px-2 py-1 text-xs rounded-full mr-2 ${
-                    activity.status ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'
+                    activity.type === 'Order' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'
                   }`}>
-                    {activity.status ? 'Order' : 'Sale'}
+                    {activity.type}
                   </span>
                   <span className="font-medium text-gray-900">
                     {activity.items?.map(i => i.product).join(', ') || 'N/A'}
