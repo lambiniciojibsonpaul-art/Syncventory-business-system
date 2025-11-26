@@ -7,6 +7,9 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
   const [showOrderModal, setShowOrderModal] = useState(false)
   const [showConfirmSaleModal, setShowConfirmSaleModal] = useState(false)
   const [showConfirmOrderModal, setShowConfirmOrderModal] = useState(false)
+  const [showDeleteSaleModal, setShowDeleteSaleModal] = useState(false)
+  const [showDeleteOrderModal, setShowDeleteOrderModal] = useState(false)
+  const [itemToDelete, setItemToDelete] = useState(null)
   const [confirmPassword, setConfirmPassword] = useState('')
   const [deliveryReference, setDeliveryReference] = useState('')
   const [selectedPendingItems, setSelectedPendingItems] = useState([])
@@ -221,6 +224,34 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
     setSelectedPendingItems(prev => 
       prev.includes(id) ? prev.filter(itemId => itemId !== id) : [...prev, id]
     )
+  }
+
+  const handleDeleteSaleClick = (sale) => {
+    setItemToDelete(sale)
+    setShowDeleteSaleModal(true)
+  }
+
+  const confirmDeleteSale = () => {
+    if (itemToDelete) {
+      setPendingSales(pendingSales.filter(s => s.id !== itemToDelete.id))
+      setSelectedPendingItems(selectedPendingItems.filter(id => id !== itemToDelete.id))
+    }
+    setShowDeleteSaleModal(false)
+    setItemToDelete(null)
+  }
+
+  const handleDeleteOrderClick = (order) => {
+    setItemToDelete(order)
+    setShowDeleteOrderModal(true)
+  }
+
+  const confirmDeleteOrder = () => {
+    if (itemToDelete) {
+      setPendingOrders(pendingOrders.filter(o => o.id !== itemToDelete.id))
+      setSelectedPendingItems(selectedPendingItems.filter(id => id !== itemToDelete.id))
+    }
+    setShowDeleteOrderModal(false)
+    setItemToDelete(null)
   }
 
   const filteredSales = (filterDate 
@@ -901,6 +932,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
@@ -922,6 +954,14 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                             ))}
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap text-sm font-bold text-gray-900">{formatCurrency(sale.total)}</td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <button
+                              onClick={() => handleDeleteSaleClick(sale)}
+                              className="text-red-600 hover:text-red-800 font-bold text-lg"
+                            >
+                              ✕
+                            </button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -1009,6 +1049,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
@@ -1030,6 +1071,14 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                             ))}
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap text-sm font-bold text-gray-900">{formatCurrency(order.total)}</td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <button
+                              onClick={() => handleDeleteOrderClick(order)}
+                              className="text-red-600 hover:text-red-800 font-bold text-lg"
+                            >
+                              ✕
+                            </button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -1055,6 +1104,80 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                   Confirm Selected Orders
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Sale Confirmation Modal */}
+      {showDeleteSaleModal && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+            <div className="flex items-start gap-4 mb-6">
+              <div className="text-4xl">⚠️</div>
+              <div className="flex-1">
+                <h3 className="text-xl font-bold text-gray-900 mb-2">
+                  Delete Sale
+                </h3>
+                <p className="text-gray-700 text-sm">
+                  Are you sure you want to delete this sale? This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  setShowDeleteSaleModal(false)
+                  setItemToDelete(null)
+                }}
+                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmDeleteSale}
+                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Order Confirmation Modal */}
+      {showDeleteOrderModal && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+            <div className="flex items-start gap-4 mb-6">
+              <div className="text-4xl">⚠️</div>
+              <div className="flex-1">
+                <h3 className="text-xl font-bold text-gray-900 mb-2">
+                  Delete Order
+                </h3>
+                <p className="text-gray-700 text-sm">
+                  Are you sure you want to delete this order? This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  setShowDeleteOrderModal(false)
+                  setItemToDelete(null)
+                }}
+                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmDeleteOrder}
+                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+              >
+                Delete
+              </button>
             </div>
           </div>
         </div>

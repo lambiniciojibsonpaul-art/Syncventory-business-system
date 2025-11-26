@@ -3,6 +3,7 @@ import { useState } from 'react'
 const Settings = ({ currency, setCurrency, onLogout, setProducts, setSales, setOrders, setPendingSales, setPendingOrders, currentUser }) => {
   const [activeTab, setActiveTab] = useState('profile')
   const [showResetModal, setShowResetModal] = useState(false)
+  const [showSignOutModal, setShowSignOutModal] = useState(false)
   const [resetPassword, setResetPassword] = useState('')
   const [profile, setProfile] = useState({
     name: 'Admin User',
@@ -118,10 +119,13 @@ const Settings = ({ currency, setCurrency, onLogout, setProducts, setSales, setO
   }
 
   const handleSignOut = () => {
-    if (confirm('Are you sure you want to sign out?')) {
-      if (onLogout) {
-        onLogout()
-      }
+    setShowSignOutModal(true)
+  }
+
+  const confirmSignOut = () => {
+    setShowSignOutModal(false)
+    if (onLogout) {
+      onLogout()
     }
   }
 
@@ -800,6 +804,40 @@ const Settings = ({ currency, setCurrency, onLogout, setProducts, setSales, setO
           )}
         </div>
       </div>
+
+      {/* Sign Out Confirmation Modal */}
+      {showSignOutModal && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+            <div className="flex items-start gap-4 mb-6">
+              <div className="text-4xl">⚠️</div>
+              <div className="flex-1">
+                <h3 className="text-xl font-bold text-gray-900 mb-2">
+                  Sign Out Confirmation
+                </h3>
+                <p className="text-gray-700 text-sm">
+                  Are you sure you want to sign out? You will be logged out of your account and redirected to the login page.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowSignOutModal(false)}
+                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmSignOut}
+                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+              >
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Reset Data Confirmation Modal */}
       {showResetModal && (
