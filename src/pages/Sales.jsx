@@ -1,8 +1,6 @@
 import { useState } from 'react'
 
-const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, orders, setOrders, formatCurrency }) => {
-  const [pendingSales, setPendingSales] = useState([])
-  const [pendingOrders, setPendingOrders] = useState([])
+const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, orders, setOrders, pendingSales, setPendingSales, pendingOrders, setPendingOrders, formatCurrency }) => {
   const [activeTableTab, setActiveTableTab] = useState('sales')
   const [showSaleModal, setShowSaleModal] = useState(false)
   const [showOrderModal, setShowOrderModal] = useState(false)

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const Settings = ({ currency, setCurrency, onLogout, setProducts, setSales, setOrders, currentUser }) => {
+const Settings = ({ currency, setCurrency, onLogout, setProducts, setSales, setOrders, setPendingSales, setPendingOrders, currentUser }) => {
   const [activeTab, setActiveTab] = useState('profile')
   const [showResetModal, setShowResetModal] = useState(false)
   const [resetPassword, setResetPassword] = useState('')
@@ -137,12 +137,16 @@ const Settings = ({ currency, setCurrency, onLogout, setProducts, setSales, setO
       localStorage.removeItem(`${currentUser.email}_products`)
       localStorage.removeItem(`${currentUser.email}_sales`)
       localStorage.removeItem(`${currentUser.email}_orders`)
+      localStorage.removeItem(`${currentUser.email}_pendingSales`)
+      localStorage.removeItem(`${currentUser.email}_pendingOrders`)
     }
 
     // Clear state
     setProducts([])
     setSales([])
     setOrders([])
+    setPendingSales([])
+    setPendingOrders([])
 
     // Close modal and reset password
     setShowResetModal(false)

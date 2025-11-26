@@ -16,6 +16,8 @@ function App() {
   const [products, setProducts] = useState([])
   const [sales, setSales] = useState([])
   const [orders, setOrders] = useState([])
+  const [pendingSales, setPendingSales] = useState([])
+  const [pendingOrders, setPendingOrders] = useState([])
 
   // Check if user is already logged in
   useEffect(() => {
@@ -32,10 +34,14 @@ function App() {
       const userProducts = localStorage.getItem(`${currentUser.email}_products`)
       const userSales = localStorage.getItem(`${currentUser.email}_sales`)
       const userOrders = localStorage.getItem(`${currentUser.email}_orders`)
+      const userPendingSales = localStorage.getItem(`${currentUser.email}_pendingSales`)
+      const userPendingOrders = localStorage.getItem(`${currentUser.email}_pendingOrders`)
 
       if (userProducts) setProducts(JSON.parse(userProducts))
       if (userSales) setSales(JSON.parse(userSales))
       if (userOrders) setOrders(JSON.parse(userOrders))
+      if (userPendingSales) setPendingSales(JSON.parse(userPendingSales))
+      if (userPendingOrders) setPendingOrders(JSON.parse(userPendingOrders))
     }
   }, [isAuthenticated, currentUser])
 
@@ -59,6 +65,20 @@ function App() {
       localStorage.setItem(`${currentUser.email}_orders`, JSON.stringify(orders))
     }
   }, [orders, isAuthenticated, currentUser])
+
+  // Save pending sales to localStorage whenever they change
+  useEffect(() => {
+    if (isAuthenticated && currentUser) {
+      localStorage.setItem(`${currentUser.email}_pendingSales`, JSON.stringify(pendingSales))
+    }
+  }, [pendingSales, isAuthenticated, currentUser])
+
+  // Save pending orders to localStorage whenever they change
+  useEffect(() => {
+    if (isAuthenticated && currentUser) {
+      localStorage.setItem(`${currentUser.email}_pendingOrders`, JSON.stringify(pendingOrders))
+    }
+  }, [pendingOrders, isAuthenticated, currentUser])
 
   // Load currency from settings
   const loadCurrency = () => {
@@ -142,6 +162,10 @@ function App() {
           setSales={setSales}
           orders={orders}
           setOrders={setOrders}
+          pendingSales={pendingSales}
+          setPendingSales={setPendingSales}
+          pendingOrders={pendingOrders}
+          setPendingOrders={setPendingOrders}
           currency={currency}
           formatCurrency={formatCurrency}
         />
@@ -154,6 +178,8 @@ function App() {
           setProducts={setProducts}
           setSales={setSales}
           setOrders={setOrders}
+          setPendingSales={setPendingSales}
+          setPendingOrders={setPendingOrders}
           currentUser={currentUser}
         />
       default:
@@ -188,6 +214,8 @@ function App() {
     setProducts([])
     setSales([])
     setOrders([])
+    setPendingSales([])
+    setPendingOrders([])
   }
 
   // Show auth page if not authenticated
