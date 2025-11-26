@@ -197,8 +197,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
 
     const confirmedOrders = pendingOrders.filter(order => selectedPendingItems.includes(order.id)).map(order => ({
       ...order,
-      status: 'Delivered',
-      deliveryReference
+      reference: deliveryReference
     }))
     const remainingPending = pendingOrders.filter(order => !selectedPendingItems.includes(order.id))
     
@@ -698,7 +697,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reference</th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
@@ -718,10 +717,8 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                           {order.description || <span className="text-gray-400 italic">No description</span>}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">{formatCurrency(order.total)}</td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <span className="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800">
-                            {order.status}
-                          </span>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {order.reference || '-'}
                         </td>
                       </tr>
                     ))}
