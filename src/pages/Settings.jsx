@@ -27,12 +27,15 @@ const Settings = ({ currency, setCurrency, onLogout, setProducts, setSales, setO
     numberFormat: '1,000.00',
     itemsPerPage: 10
   })
-  const [inventorySettings, setInventorySettings] = useState({
-    lowStockThreshold: 10,
-    autoReorder: false,
-    reorderQuantity: 50,
-    stockAlerts: true,
-    alertEmail: 'admin@jpl15.com'
+  const [inventorySettings, setInventorySettings] = useState(() => {
+    const saved = localStorage.getItem('inventorySettings')
+    return saved ? JSON.parse(saved) : {
+      lowStockThreshold: 10,
+      autoReorder: false,
+      reorderQuantity: 50,
+      stockAlerts: true,
+      alertEmail: 'admin@jpl15.com'
+    }
   })
   const [securitySettings, setSecuritySettings] = useState({
     twoFactorAuth: false,

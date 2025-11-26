@@ -16,7 +16,6 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
     category: '',
     stock: '',
     sku: '',
-    minStock: '',
     image: 'https://via.placeholder.com/150'
   })
 
@@ -44,7 +43,6 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
       category: product.category,
       stock: product.stock,
       sku: product.sku,
-      minStock: product.minStock,
       image: product.image
     })
     setShowEditModal(true)
@@ -104,7 +102,6 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
       category: formData.category,
       stock: parseInt(formData.stock),
       sku: formData.sku,
-      minStock: parseInt(formData.minStock) || 10,
       image: formData.image
     }
 
@@ -118,18 +115,23 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
       category: '',
       stock: '',
       sku: '',
-      minStock: '',
       image: 'https://via.placeholder.com/150'
     })
   }
 
+  // Get low stock threshold from settings
+  const lowStockThreshold = (() => {
+    const saved = localStorage.getItem('inventorySettings')
+    return saved ? JSON.parse(saved).lowStockThreshold : 10
+  })()
+
   const totalItems = products.reduce((sum, item) => sum + item.stock, 0)
-  const lowStockItems = products.filter(item => item.stock <= item.minStock && item.stock > 0).length
+  const lowStockItems = products.filter(item => item.stock <= lowStockThreshold && item.stock > 0).length
   const outOfStockItems = products.filter(item => item.stock === 0).length
 
-  const getStockStatus = (stock, minStock) => {
+  const getStockStatus = (stock) => {
     if (stock === 0) return 'bg-red-50 text-red-600'
-    if (stock <= minStock) return 'bg-orange-50 text-orange-600'
+    if (stock <= lowStockThreshold) return 'bg-orange-50 text-orange-600'
     return 'bg-green-50 text-green-600'
   }
 
@@ -260,8 +262,8 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
                   </div>
                   <div className="flex justify-between items-center mb-3">
                     <span className="text-sm text-gray-500">Stock: {product.stock}</span>
-                    <span className={`px-2 py-1 text-xs rounded-full ${getStockStatus(product.stock, product.minStock)}`}>
-                      {product.stock === 0 ? 'Out of Stock' : product.stock <= product.minStock ? 'Low Stock' : 'In Stock'}
+                    <span className={`px-2 py-1 text-xs rounded-full ${getStockStatus(product.stock)}`}>
+                      {product.stock === 0 ? 'Out of Stock' : product.stock <= lowStockThreshold ? 'Low Stock' : 'In Stock'}
                     </span>
                   </div>
                   <div className="flex gap-2">
@@ -323,8 +325,8 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{item.category}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.stock}</td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStockStatus(item.stock, item.minStock)}`}>
-                        {item.stock === 0 ? 'Out of Stock' : item.stock <= item.minStock ? 'Low Stock' : 'In Stock'}
+                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStockStatus(item.stock)}`}>
+                        {item.stock === 0 ? 'Out of Stock' : item.stock <= lowStockThreshold ? 'Low Stock' : 'In Stock'}
                       </span>
                     </td>
                   </tr>
@@ -443,18 +445,6 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
                       onChange={handleInputChange}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                       placeholder="0"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Min Stock Threshold</label>
-                    <input
-                      type="number"
-                      name="minStock"
-                      value={formData.minStock}
-                      onChange={handleInputChange}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="10"
                     />
                   </div>
                 </div>

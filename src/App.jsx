@@ -101,8 +101,14 @@ function App() {
     setProducts(prev => [...prev, { ...newProduct, id: prev.length + 1 }])
   }
 
+  // Get low stock threshold from settings
+  const getLowStockThreshold = () => {
+    const saved = localStorage.getItem('inventorySettings')
+    return saved ? JSON.parse(saved).lowStockThreshold : 10
+  }
+
   // Get low stock products
-  const lowStockProducts = products.filter(p => p.stock <= p.minStock && p.stock > 0)
+  const lowStockProducts = products.filter(p => p.stock <= getLowStockThreshold() && p.stock > 0)
 
   const renderPage = () => {
     const closeSidebar = () => setIsSidebarOpen(false)
