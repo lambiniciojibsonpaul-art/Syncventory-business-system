@@ -1047,6 +1047,7 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                         </th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
@@ -1065,6 +1066,17 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">#{order.id}</td>
                           <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600">{order.date}</td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            {order.description === 'Auto-Reorder' ? (
+                              <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
+                                Auto-Reorder
+                              </span>
+                            ) : (
+                              <span className="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800">
+                                Manual
+                              </span>
+                            )}
+                          </td>
                           <td className="px-4 py-3 text-sm text-gray-600">
                             {order.items.map((item, idx) => (
                               <div key={idx}>{item.product} x{item.quantity}</div>
