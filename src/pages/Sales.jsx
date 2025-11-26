@@ -223,13 +223,13 @@ const Sales = ({ closeSidebar, products, updateProductStock, sales, setSales, or
     )
   }
 
-  const filteredSales = filterDate 
+  const filteredSales = (filterDate 
     ? sales.filter(sale => sale.date === new Date(filterDate).toLocaleDateString())
-    : sales
+    : sales).sort((a, b) => b.id - a.id)
 
-  const filteredOrders = filterDate
+  const filteredOrders = (filterDate
     ? orders.filter(order => order.date === new Date(filterDate).toLocaleDateString())
-    : orders
+    : orders).sort((a, b) => b.id - a.id)
 
   // Get items per page from preferences
   const itemsPerPage = (() => {
