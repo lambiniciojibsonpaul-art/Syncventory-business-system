@@ -1,7 +1,9 @@
 import { useState } from 'react'
 
-const Settings = ({ currency, setCurrency, onLogout }) => {
+const Settings = ({ currency, setCurrency, onLogout, setProducts, setSales, setOrders, currentUser }) => {
   const [activeTab, setActiveTab] = useState('profile')
+  const [showResetModal, setShowResetModal] = useState(false)
+  const [resetPassword, setResetPassword] = useState('')
   const [profile, setProfile] = useState({
     name: 'Admin User',
     email: 'admin@jpl15.com',
@@ -118,6 +120,31 @@ const Settings = ({ currency, setCurrency, onLogout }) => {
         onLogout()
       }
     }
+  }
+
+  const handleResetData = () => {
+    if (resetPassword !== 'admin123') {
+      alert('Incorrect password!')
+      setResetPassword('')
+      return
+    }
+
+    // Clear all data from localStorage
+    if (currentUser) {
+      localStorage.removeItem(`${currentUser.email}_products`)
+      localStorage.removeItem(`${currentUser.email}_sales`)
+      localStorage.removeItem(`${currentUser.email}_orders`)
+    }
+
+    // Clear state
+    setProducts([])
+    setSales([])
+    setOrders([])
+
+    // Close modal and reset password
+    setShowResetModal(false)
+    setResetPassword('')
+    alert('All data has been reset successfully!')
   }
 
   return (
@@ -605,13 +632,29 @@ const Settings = ({ currency, setCurrency, onLogout }) => {
                   </div>
                 )}
 
-                <div className="pt-4">
+                <div className="pt-4 flex gap-4">
                   <button
                     onClick={handleSaveInventorySettings}
                     className="px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:shadow-md transition-shadow"
                   >
                     Save Inventory Settings
                   </button>
+                </div>
+
+                {/* Reset All Data Section */}
+                <div className="pt-6 border-t border-gray-200">
+                  <div className="bg-red-50 border border-red-200 rounded-lg p-6">
+                    <h3 className="text-lg font-semibold text-red-900 mb-2">Danger Zone</h3>
+                    <p className="text-sm text-red-700 mb-4">
+                      This action will permanently delete all products, sales, and orders. This cannot be undone.
+                    </p>
+                    <button
+                      onClick={() => setShowResetModal(true)}
+                      className="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                    >
+                      Reset All Data
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -750,6 +793,60 @@ const Settings = ({ currency, setCurrency, onLogout }) => {
           )}
         </div>
       </div>
+
+      {/* Reset Data Confirmation Modal */}
+      {showResetModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6">
+            <div className="flex items-start gap-4 mb-6">
+              <div className="text-4xl">🔴</div>
+              <div className="flex-1">
+                <h3 className="text-xl font-bold text-red-900 mb-2">
+                  Confirm Data Reset
+                </h3>
+                <p className="text-red-700 text-sm">
+                  This will permanently delete all products, sales, and orders from the dashboard. This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Enter Password to Confirm
+              </label>
+              <input
+                type="password"
+                value={resetPassword}
+                onChange={(e) => setResetPassword(e.target.value)}
+                placeholder="Enter admin123"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                autoFocus
+              />
+              <p className="mt-2 text-xs text-gray-500">
+                Password: admin123
+              </p>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  setShowResetModal(false)
+                  setResetPassword('')
+                }}
+                className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleResetData}
+                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+              >
+                Reset All Data
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

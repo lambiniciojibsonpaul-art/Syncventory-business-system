@@ -145,6 +145,10 @@ function App() {
           currency={currency}
           setCurrency={setCurrency}
           onLogout={handleLogout}
+          setProducts={setProducts}
+          setSales={setSales}
+          setOrders={setOrders}
+          currentUser={currentUser}
         />
       default:
         return <Dashboard 
