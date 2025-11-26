@@ -60,14 +60,14 @@ const Dashboard = ({ products, sales, orders, lowStockProducts, formatCurrency }
     red: 'from-red-500 to-red-600'
   }
 
-  // Get recent activity (last 10 sales and orders combined)
+  // Get recent activity (last 5 sales and orders combined)
   const recentActivity = [...sales, ...orders]
     .sort((a, b) => {
       const dateA = new Date(`${a.date} ${a.time}`)
       const dateB = new Date(`${b.date} ${b.time}`)
       return dateB - dateA
     })
-    .slice(0, 10)
+    .slice(0, 5)
 
   return (
     <div>
