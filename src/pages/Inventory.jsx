@@ -94,6 +94,11 @@ const Inventory = ({ closeSidebar, products, setProducts, addProduct, formatCurr
       return
     }
 
+    if (!formData.image || formData.image === 'https://via.placeholder.com/150') {
+      alert('Please upload a product photo')
+      return
+    }
+
     const newProduct = {
       name: formData.name,
       description: formData.description,
