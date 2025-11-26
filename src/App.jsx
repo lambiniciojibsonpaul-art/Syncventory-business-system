@@ -116,6 +116,47 @@ function App() {
     ))
   }
 
+  // Check for auto-reorder when products change
+  useEffect(() => {
+    if (!isAuthenticated || !currentUser || products.length === 0) return
+
+    const inventorySettings = localStorage.getItem('inventorySettings')
+    if (!inventorySettings) return
+
+    const settings = JSON.parse(inventorySettings)
+    if (!settings.autoReorder) return
+
+    const lowStockThreshold = settings.lowStockThreshold || 10
+    const reorderQuantity = settings.reorderQuantity || 50
+
+    // Find products that need reordering
+    const productsNeedingReorder = products.filter(p => p.stock <= lowStockThreshold && p.stock >= 0)
+
+    if (productsNeedingReorder.length === 0) return
+
+    // Check if we already have pending orders for these products
+    const existingPendingProducts = pendingOrders.map(order => 
+      order.description === 'Auto-Reorder' ? order.items[0].product : null
+    ).filter(Boolean)
+
+    // Create auto-reorder for products that don't have pending orders
+    const newAutoOrders = productsNeedingReorder
+      .filter(product => !existingPendingProducts.includes(product.name))
+      .map((product, index) => ({
+        id: pendingOrders.length + orders.length + index + 1,
+        date: new Date().toLocaleDateString(),
+        time: new Date().toLocaleTimeString(),
+        items: [{ product: product.name, quantity: reorderQuantity, price: product.costPrice }],
+        description: 'Auto-Reorder',
+        total: product.costPrice * reorderQuantity,
+        status: 'Pending Delivery'
+      }))
+
+    if (newAutoOrders.length > 0) {
+      setPendingOrders(prev => [...newAutoOrders, ...prev])
+    }
+  }, [products, isAuthenticated, currentUser])
+
   // Function to add new product
   const addProduct = (newProduct) => {
     setProducts(prev => [...prev, { ...newProduct, id: prev.length + 1 }])
